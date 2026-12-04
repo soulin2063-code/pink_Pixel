@@ -1,4 +1,6 @@
 {
+  "buildCommand": "bash scripts/build-web.sh",
+  "outputDirectory": "dist",
   "headers": [
     {
       "source": "/web-public/event.html",

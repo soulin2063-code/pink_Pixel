@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+ENV_FILE="${1:-.env.local}"
+if [[ ! -f "${ENV_FILE}" ]]; then
+  echo "ERROR: ${ENV_FILE} not found. Copy .env.example or set SUPABASE_URL / SUPABASE_ANON_KEY." >&2
+  exit 1
+fi
+
+echo "==> Generating web-public/config.js from ${ENV_FILE}"
+./scripts/gen-web-config.sh "${ENV_FILE}"
+
+echo "==> Building Flutter Web (--release)"
+(cd app && flutter build web --release --no-pub --no-wasm-dry-run --dart-define-from-file="../${ENV_FILE}")
+
+echo "==> Assembling Vercel static bundle in dist/"
+rm -rf dist
+mkdir -p dist/web-public
+cp -R app/build/web/* dist/
+cp -R web-public/* dist/web-public/
+
+echo "==> Secret leakage check on dist/"
+if grep -rnF "service_role" dist/ >/dev/null 2>&1; then
+  echo "ERROR: service_role found inside dist/" >&2
+  exit 1
+fi
+
+echo "Web bundle ready in dist/ (Flutter app at / and static pages at /web-public/*.html)"
