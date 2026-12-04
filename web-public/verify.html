@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vérification d’attestation — R6</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="./event.html">R6 Vérification publique</a>
+      <span class="badge">Attestation officielle</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="card">
+      <h1>Vérifier une attestation</h1>
+      <form id="verify-form" class="field">
+        <label for="code-input">Code de vérification (QR)</label>
+        <input id="code-input" type="text" required placeholder="Saisir ou scanner le code...">
+        <div class="cta-row">
+          <button class="btn btn-primary" type="submit">Vérifier</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="state-result" class="card hidden">
+      <span id="res-badge" class="badge"></span>
+      <h2 id="res-title" style="margin-top: 10px;"></h2>
+      <ul id="res-details" class="clean"></ul>
+    </section>
+  </main>
+
+  <script src="./config.js"></script>
+  <script>
+    (function () {
+      function el(id) { return document.getElementById(id); }
+      function show(id) { el(id).classList.remove('hidden'); }
+      function hide(id) { el(id).classList.add('hidden'); }
+
+      var cfg = window.R6 || {};
+      var baseUrl = (cfg.url || '').replace(/\/$/, '');
+      var headers = {
+        'apikey': cfg.anonKey || '',
+        'Authorization': 'Bearer ' + (cfg.anonKey || ''),
+        'Content-Type': 'application/json'
+      };
+
+      function fmtDate(iso) {
+        if (!iso) return '—';
+        return new Intl.DateTimeFormat('fr-FR', {
+          timeZone: 'Africa/Algiers',
+          dateStyle: 'medium'
+        }).format(new Date(iso));
+      }
+
+      function verify(code) {
+        if (!baseUrl || !cfg.anonKey) {
+          el('res-badge').className = 'badge badge-err';
+          el('res-badge').textContent = 'Configuration manquante';
+          el('res-title').textContent = 'config.js non configuré';
+          show('state-result');
+          return;
+        }
+        fetch(baseUrl + '/rest/v1/rpc/verify_document', {
+          method: 'POST',
+          headers: headers,
+          body: JSON.stringify({ p_code: code })
+        })
+          .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+          .then(function (data) {
+            var ul = el('res-details');
+            ul.innerHTML = '';
+            if (!data || data.status === 'invalid') {
+              el('res-badge').className = 'badge badge-err';
+              el('res-badge').textContent = 'INVALIDE';
+              el('res-title').textContent = 'Code d’attestation non reconnu';
+              var li = document.createElement('li');
+              li.textContent = 'Seules les attestations actives émises après clôture sont valides ici.';
+              ul.appendChild(li);
+            } else {
+              var active = data.valid === true && data.status === 'active';
+              el('res-badge').className = active ? 'badge' : 'badge badge-err';
+              el('res-badge').textContent = active ? 'ATTESTATION VALIDE' : 'ATTESTATION RÉVOQUÉE';
+              el('res-title').textContent = data.event_title || 'Manifestation scientifique';
+              [
+                'Type : Attestation de participation',
+                'Titulaire (masqué) : ' + (data.masked_name || '—'),
+                'Date de la manifestation : ' + fmtDate(data.event_date),
+                'Statut : ' + (active ? 'Actif' : 'Révoqué')
+              ].forEach(function (txt) {
+                var li = document.createElement('li');
+                li.textContent = txt;
+                ul.appendChild(li);
+              });
+            }
+            show('state-result');
+          })
+          .catch(function (err) {
+            el('res-badge').className = 'badge badge-err';
+            el('res-badge').textContent = 'ERREUR';
+            el('res-title').textContent = err.message || 'Vérification impossible';
+            show('state-result');
+          });
+      }
+
+      el('verify-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var c = el('code-input').value.trim();
+        if (c) verify(c);
+      });
+
+      var params = new URLSearchParams(window.location.search);
+      var codeParam = (params.get('c') || '').trim();
+      if (codeParam) {
+        el('code-input').value = codeParam;
+        verify(codeParam);
+      }
+    })();
+  </script>
+</body>
+</html>

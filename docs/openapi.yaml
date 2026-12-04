@@ -1,0 +1,244 @@
+openapi: 3.0.3
+info:
+  title: R6 Plateforme de Gestion des Manifestations Scientifiques
+  version: 1.0.0
+  description: |
+    API REST (PostgREST RPC + Edge Functions) du prototype hackathon R6.
+    Toutes les permissions, l'isolation double aveugle, la tarification serveur et
+    l'idempotence des paiements sont appliquées côté base/serveur.
+servers:
+  - url: http://127.0.0.1:54321
+    description: Supabase local
+  - url: https://hmpckzqovluegqlbkkfv.supabase.co
+    description: Supabase hébergé (exemple)
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+paths:
+  /rest/v1/rpc/get_public_event:
+    post:
+      summary: Consulter une manifestation approuvée (N3) par slug (public)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [p_slug]
+              properties:
+                p_slug:
+                  type: string
+                  example: journee-ia-2026
+      responses:
+        '200':
+          description: Détails publics (event, themes, committee) ou null si non approuvée.
+
+  /rest/v1/rpc/validate_event:
+    post:
+      summary: Décision de validation N2 (Doyen) ou N3 (Rectorat)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [p_event_id, p_decision]
+              properties:
+                p_event_id: { type: string, format: uuid }
+                p_decision: { type: string, enum: [approved, returned] }
+                p_opinion: { type: string }
+                p_reason: { type: string, minLength: 10 }
+                p_allocated_amount: { type: integer }
+                p_allocated_resources: { type: string }
+                p_budget_code: { type: string }
+      responses:
+        '200':
+          description: Nouveau statut de la manifestation (`n2_approved`, `approved` ou `returned`).
+        '403':
+          description: Auto-validation interdite, mauvais rôle ou mauvaise faculté.
+
+  /rest/v1/rpc/submit_paper:
+    post:
+      summary: Soumettre un article scientifique (refusé après date limite)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [p_event_id, p_title, p_abstract, p_authors, p_original_object_path]
+              properties:
+                p_event_id: { type: string, format: uuid }
+                p_theme_id: { type: string, format: uuid, nullable: true }
+                p_title: { type: string }
+                p_abstract: { type: string }
+                p_keywords: { type: array, items: { type: string } }
+                p_authors: { type: array, items: { type: object } }
+                p_original_object_path: { type: string }
+                p_anonymized_object_path: { type: string, nullable: true }
+      responses:
+        '200':
+          description: Numéro attribué (`{slug}-001`) et identifiant de soumission.
+
+  /rest/v1/rpc/close_call:
+    post:
+      summary: Clôturer l'appel et lancer l'affectation automatique (COI + équilibre de charge)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [p_event_id]
+              properties:
+                p_event_id: { type: string, format: uuid }
+                p_confirm_all_anonymized: { type: boolean, default: false }
+      responses:
+        '200':
+          description: Nombre de soumissions affectées et en attente d'affectation manuelle.
+
+  /functions/v1/signed-file-url:
+    post:
+      summary: Générer une URL signée (60s) pour un PDF après contrôle SQL
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [file_id]
+              properties:
+                file_id: { type: string, format: uuid }
+      responses:
+        '200':
+          description: URL signée éphémère (`signedUrl`, `expiresIn: 60`).
+        '403':
+          description: Accès refusé (fichier non vérifié ou non assigné).
+
+  /functions/v1/create-registration:
+    post:
+      summary: Créer une inscription publique avec tarification calculée côté serveur
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [event_slug, category_id, full_name, email]
+              properties:
+                event_slug: { type: string }
+                category_id: { type: string, format: uuid }
+                full_name: { type: string }
+                email: { type: string, format: email }
+                affiliation_text: { type: string }
+      responses:
+        '201':
+          description: Inscription et première tentative créées (`access_token`, `attempt_id`, `amount_due`, `pay_url`).
+        '429':
+          description: Limite de requêtes atteinte.
+
+  /functions/v1/mock-gateway:
+    get:
+      summary: Lire le montant serveur d'une tentative de paiement simulée
+      parameters:
+        - in: query
+          name: attempt_id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Détails de la tentative et montant serveur (`amount`, `currency`).
+    post:
+      summary: Simuler une issue passerelle (`success`, `failure`, `no_response`) et signer le webhook HMAC
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [attempt_id, outcome]
+              properties:
+                attempt_id: { type: string, format: uuid }
+                outcome: { type: string, enum: [success, failure, no_response] }
+                event_id: { type: string }
+      responses:
+        '200':
+          description: Webhook signé HMAC-SHA256 transmis à `/functions/v1/payment-webhook`.
+        '202':
+          description: Absence de réponse simulée (`no_response`).
+
+  /functions/v1/payment-webhook:
+    post:
+      summary: Réception webhook signé HMAC-SHA256 (fenêtre 5 min, traitement idempotent)
+      parameters:
+        - in: header
+          name: x-r6-timestamp
+          required: true
+          schema: { type: string }
+        - in: header
+          name: x-r6-signature
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [provider, external_event_id, attempt_id, outcome]
+              properties:
+                provider: { type: string, example: mock_satim }
+                external_event_id: { type: string }
+                attempt_id: { type: string, format: uuid }
+                outcome: { type: string, enum: [success, failure] }
+      responses:
+        '200':
+          description: Résultat (`paid`, `failed`, `ignored_duplicate`, `duplicate_success`).
+        '401':
+          description: Signature HMAC invalide ou horodatage expiré.
+
+  /rest/v1/rpc/check_in:
+    post:
+      summary: Contrôle d'accès ATS par code QR du badge
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [p_code]
+              properties:
+                p_code: { type: string }
+                p_event_id: { type: string, format: uuid, nullable: true }
+      responses:
+        '200':
+          description: Verdict (`ok`, `already_checked_in`, `not_paid`, `invalid`, `wrong_event`).
+
+  /rest/v1/rpc/verify_document:
+    post:
+      summary: Vérification publique d'une attestation par code QR (nom masqué)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [p_code]
+              properties:
+                p_code: { type: string }
+      responses:
+        '200':
+          description: Statut (`active`, `revoked`, `invalid`), nom masqué, manifestation et date.

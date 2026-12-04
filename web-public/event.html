@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manifestation scientifique — R6</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="./event.html">R6 Manifestations Scientifiques</a>
+      <div class="lang-toggle" role="group" aria-label="Langue">
+        <button id="btn-fr" class="btn-sm" type="button" aria-pressed="true">FR</button>
+        <button id="btn-en" class="btn-sm" type="button" aria-pressed="false">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="state-loading" class="card">
+      <p id="lbl-loading" class="muted">Chargement de la manifestation...</p>
+    </section>
+
+    <section id="state-error" class="card hidden">
+      <h1 id="lbl-not-found-title">Manifestation introuvable</h1>
+      <p id="lbl-not-found-body" class="muted">Cette manifestation n'existe pas ou n'est pas encore publiée (validation N3 requise).</p>
+    </section>
+
+    <section id="state-list" class="card hidden">
+      <h1 id="lbl-list-title">Manifestations scientifiques publiées</h1>
+      <div id="events-list"></div>
+    </section>
+
+    <article id="state-detail" class="hidden">
+      <section class="card">
+        <span id="ev-type" class="badge"></span>
+        <h1 id="ev-title"></h1>
+        <p id="ev-institution" class="muted"></p>
+        <div class="meta-grid">
+          <div>
+            <strong id="lbl-dates">Dates :</strong>
+            <div id="ev-dates"></div>
+          </div>
+          <div>
+            <strong id="lbl-venue">Lieu :</strong>
+            <div id="ev-venue"></div>
+          </div>
+        </div>
+        <div class="cta-row">
+          <a id="cta-register" class="btn btn-primary" href="#">S'inscrire</a>
+          <a id="cta-submit" class="btn btn-secondary" href="#">Soumettre un article</a>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 id="lbl-objectives">Objectifs</h2>
+        <p id="ev-objectives"></p>
+      </section>
+
+      <section class="card">
+        <h2 id="lbl-key-dates">Dates clés</h2>
+        <ul id="ev-key-dates" class="clean"></ul>
+      </section>
+
+      <section class="card">
+        <h2 id="lbl-themes">Thématiques</h2>
+        <ul id="ev-themes" class="clean"></ul>
+      </section>
+
+      <section class="card">
+        <h2 id="lbl-committee">Comité scientifique</h2>
+        <ul id="ev-committee" class="clean"></ul>
+      </section>
+    </article>
+  </main>
+
+  <script src="./config.js"></script>
+  <script>
+    (function () {
+      var lang = 'fr';
+      var currentData = null;
+      var currentList = null;
+
+      var i18n = {
+        fr: {
+          loading: 'Chargement de la manifestation...',
+          notFoundTitle: 'Manifestation introuvable',
+          notFoundBody: "Cette manifestation n'existe pas ou n'est pas encore publiée (validation N3 requise).",
+          listTitle: 'Manifestations scientifiques publiées',
+          upcomingHeading: 'Manifestations à venir',
+          pastHeading: 'Manifestations passées',
+          noUpcoming: 'Aucune manifestation à venir pour le moment.',
+          noPast: 'Aucune manifestation passée enregistrée.',
+          noPublished: 'Aucune manifestation publiée pour le moment.',
+          dates: 'Dates :',
+          venue: 'Lieu :',
+          register: "S'inscrire",
+          submit: 'Soumettre un article',
+          objectives: 'Objectifs',
+          keyDates: 'Dates clés',
+          themes: 'Thématiques',
+          committee: 'Comité scientifique',
+          callOpen: "Ouverture de l'appel :",
+          callClose: "Clôture de l'appel :",
+          eventStart: 'Début :',
+          eventEnd: 'Fin :',
+          chair: 'Président',
+          reviewer: 'Membre',
+          none: 'Non renseigné'
+        },
+        en: {
+          loading: 'Loading event...',
+          notFoundTitle: 'Event not found',
+          notFoundBody: 'This event does not exist or is not published yet (N3 approval required).',
+          listTitle: 'Published scientific events',
+          upcomingHeading: 'Upcoming events',
+          pastHeading: 'Past events',
+          noUpcoming: 'No upcoming events at the moment.',
+          noPast: 'No past events recorded.',
+          noPublished: 'No published events yet.',
+          dates: 'Dates:',
+          venue: 'Venue:',
+          register: 'Register',
+          submit: 'Submit a paper',
+          objectives: 'Objectives',
+          keyDates: 'Key dates',
+          themes: 'Topics',
+          committee: 'Scientific committee',
+          callOpen: 'Call opens:',
+          callClose: 'Submission deadline:',
+          eventStart: 'Starts:',
+          eventEnd: 'Ends:',
+          chair: 'Chair',
+          reviewer: 'Reviewer',
+          none: 'Not specified'
+        }
+      };
+
+      function t(k) { return i18n[lang][k] || k; }
+      function el(id) { return document.getElementById(id); }
+      function show(id) { el(id).classList.remove('hidden'); }
+      function hide(id) { el(id).classList.add('hidden'); }
+
+      function fmtDate(iso) {
+        if (!iso) return t('none');
+        var d = new Date(iso);
+        return new Intl.DateTimeFormat(lang === 'fr' ? 'fr-FR' : 'en-GB', {
+          timeZone: 'Africa/Algiers',
+          dateStyle: 'medium',
+          timeStyle: 'short'
+        }).format(d);
+      }
+
+      function headers() {
+        var cfg = window.R6 || {};
+        return {
+          'apikey': cfg.anonKey || '',
+          'Authorization': 'Bearer ' + (cfg.anonKey || ''),
+          'Content-Type': 'application/json'
+        };
+      }
+
+      function renderDetail() {
+        if (!currentData || !currentData.event) return;
+        var ev = currentData.event;
+        el('ev-type').textContent = lang === 'fr' ? (ev.event_type_fr || '') : (ev.event_type_en || ev.event_type_fr || '');
+        el('ev-title').textContent = lang === 'fr' ? ev.title_fr : (ev.title_en || ev.title_fr);
+        el('ev-institution').textContent = ev.institution_name || '';
+        el('ev-dates').textContent = fmtDate(ev.starts_at) + ' — ' + fmtDate(ev.ends_at);
+        el('ev-venue').textContent = ev.venue || t('none');
+        el('ev-objectives').textContent = ev.objectives || t('none');
+
+        el('lbl-dates').textContent = t('dates');
+        el('lbl-venue').textContent = t('venue');
+        el('lbl-objectives').textContent = t('objectives');
+        el('lbl-key-dates').textContent = t('keyDates');
+        el('lbl-themes').textContent = t('themes');
+        el('lbl-committee').textContent = t('committee');
+        el('cta-register').textContent = t('register');
+        el('cta-submit').textContent = t('submit');
+
+        var base = (window.R6 && window.R6.baseUrl) ? window.R6.baseUrl.replace(/\/$/, '') : '';
+        el('cta-register').href = './register.html?slug=' + encodeURIComponent(ev.slug);
+        el('cta-submit').href = base ? (base + '/#/submissions') : '#';
+        if (ev.registration_status !== 'open') el('cta-register').classList.add('hidden'); else el('cta-register').classList.remove('hidden');
+        if (!ev.has_call_for_papers || ev.call_status !== 'open') el('cta-submit').classList.add('hidden'); else el('cta-submit').classList.remove('hidden');
+
+        var kd = el('ev-key-dates');
+        kd.innerHTML = '';
+        [
+          [t('callOpen'), fmtDate(ev.call_opens_at)],
+          [t('callClose'), fmtDate(ev.call_closes_at)],
+          [t('eventStart'), fmtDate(ev.starts_at)],
+          [t('eventEnd'), fmtDate(ev.ends_at)]
+        ].forEach(function (pair) {
+          var li = document.createElement('li');
+          li.textContent = pair[0] + ' ' + pair[1];
+          kd.appendChild(li);
+        });
+
+        var th = el('ev-themes');
+        th.innerHTML = '';
+        (currentData.themes || []).forEach(function (item) {
+          var li = document.createElement('li');
+          li.textContent = item.title;
+          th.appendChild(li);
+        });
+        if (!(currentData.themes || []).length) {
+          var li = document.createElement('li');
+          li.textContent = t('none');
+          th.appendChild(li);
+        }
+
+        var cm = el('ev-committee');
+        cm.innerHTML = '';
+        (currentData.committee || []).forEach(function (m) {
+          var li = document.createElement('li');
+          li.textContent = m.full_name + ' — ' + (m.role === 'chair' ? t('chair') : t('reviewer')) + (m.affiliation_text ? ' (' + m.affiliation_text + ')' : '');
+          cm.appendChild(li);
+        });
+        if (!(currentData.committee || []).length) {
+          var li = document.createElement('li');
+          li.textContent = t('none');
+          cm.appendChild(li);
+        }
+      }
+
+      function renderList() {
+        el('lbl-list-title').textContent = t('listTitle');
+        var box = el('events-list');
+        box.innerHTML = '';
+        var list = currentList || [];
+        var upcoming = list.filter(function (ev) { return ev.phase !== 'ended'; });
+        var past = list.filter(function (ev) { return ev.phase === 'ended'; });
+
+        function appendSection(headingText, items, emptyText) {
+          var h2 = document.createElement('h2');
+          h2.textContent = headingText;
+          h2.style.marginTop = '16px';
+          box.appendChild(h2);
+          if (!items.length) {
+            var p = document.createElement('p');
+            p.className = 'muted';
+            p.textContent = emptyText;
+            box.appendChild(p);
+            return;
+          }
+          items.forEach(function (ev) {
+            var card = document.createElement('div');
+            card.className = 'card';
+            var h = document.createElement('h3');
+            h.style.margin = '0 0 6px';
+            var a = document.createElement('a');
+            a.href = '?slug=' + encodeURIComponent(ev.slug);
+            a.textContent = lang === 'fr' ? ev.title_fr : (ev.title_en || ev.title_fr);
+            h.appendChild(a);
+            var meta = document.createElement('p');
+            meta.className = 'muted';
+            meta.textContent = (ev.event_type_fr ? ev.event_type_fr + ' • ' : '') + (ev.venue || '') + ' • ' + fmtDate(ev.starts_at);
+            card.appendChild(h);
+            card.appendChild(meta);
+            box.appendChild(card);
+          });
+        }
+
+        appendSection(t('upcomingHeading'), upcoming, t('noUpcoming'));
+        appendSection(t('pastHeading'), past, t('noPast'));
+      }
+
+      function applyStaticLabels() {
+        el('lbl-loading').textContent = t('loading');
+        el('lbl-not-found-title').textContent = t('notFoundTitle');
+        el('lbl-not-found-body').textContent = t('notFoundBody');
+        el('btn-fr').setAttribute('aria-pressed', String(lang === 'fr'));
+        el('btn-en').setAttribute('aria-pressed', String(lang === 'en'));
+        if (currentData) renderDetail();
+        if (currentList) renderList();
+      }
+
+      el('btn-fr').addEventListener('click', function () { lang = 'fr'; document.documentElement.lang = 'fr'; applyStaticLabels(); });
+      el('btn-en').addEventListener('click', function () { lang = 'en'; document.documentElement.lang = 'en'; applyStaticLabels(); });
+
+      var cfg = window.R6 || {};
+      if (!cfg.url || !cfg.anonKey) {
+        hide('state-loading');
+        show('state-error');
+        return;
+      }
+
+      var params = new URLSearchParams(window.location.search);
+      var slug = params.get('slug');
+      var baseUrl = cfg.url.replace(/\/$/, '');
+
+      if (slug) {
+        fetch(baseUrl + '/rest/v1/rpc/get_public_event', {
+          method: 'POST',
+          headers: headers(),
+          body: JSON.stringify({ p_slug: slug })
+        })
+          .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+          .then(function (data) {
+            hide('state-loading');
+            if (!data || !data.event) {
+              show('state-error');
+              return;
+            }
+            currentData = data;
+            renderDetail();
+            show('state-detail');
+          })
+          .catch(function () {
+            hide('state-loading');
+            show('state-error');
+          });
+      } else {
+        fetch(baseUrl + '/rest/v1/v_public_events?select=id,slug,title_fr,title_en,venue,starts_at,phase,event_type_fr&order=starts_at.asc', {
+          headers: headers()
+        })
+          .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+          .then(function (list) {
+            hide('state-loading');
+            currentList = list || [];
+            renderList();
+            show('state-list');
+          })
+          .catch(function () {
+            hide('state-loading');
+            show('state-error');
+          });
+      }
+    })();
+  </script>
+</body>
+</html>
