@@ -180,7 +180,9 @@
         el('cta-register').textContent = t('register');
         el('cta-submit').textContent = t('submit');
 
-        var base = (window.R6 && window.R6.baseUrl) ? window.R6.baseUrl.replace(/\/$/, '') : '';
+        var cfgBase = (window.R6 && window.R6.baseUrl) ? window.R6.baseUrl.replace(/\/$/, '') : '';
+        var isLocal = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost');
+        var base = (!isLocal && window.location.origin) ? window.location.origin : (cfgBase || window.location.origin);
         el('cta-register').href = './register.html?slug=' + encodeURIComponent(ev.slug);
         el('cta-submit').href = base ? (base + '/#/submissions') : '#';
         if (ev.registration_status !== 'open') el('cta-register').classList.add('hidden'); else el('cta-register').classList.remove('hidden');

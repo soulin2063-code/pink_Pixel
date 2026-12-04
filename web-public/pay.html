@@ -91,7 +91,9 @@
       };
 
       el('tok-preview').textContent = token.slice(0, 8) + '...';
-      var appBase = (cfg.baseUrl || '').replace(/\/$/, '');
+      var cfgBase = (cfg.baseUrl || '').replace(/\/$/, '');
+      var isLocal = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost');
+      var appBase = (!isLocal && window.location.origin) ? window.location.origin : (cfgBase || window.location.origin);
       el('lnk-my-reg').href = appBase
         ? appBase + '/#/registration?token=' + encodeURIComponent(token)
         : '../app/build/web/#/registration?token=' + encodeURIComponent(token);
