@@ -171,4 +171,11 @@ class EventsRepository {
         .map((r) => DemoMailboxItem.fromMap(Map<String, dynamic>.from(r as Map)))
         .toList(growable: false);
   }
+
+  Future<EventDetailItem?> fetchEventDetails(String eventId) async {
+    final rows = await _client.rpc('rpc_event_details', params: {'p_event_id': eventId});
+    final list = rows as List<dynamic>? ?? const <dynamic>[];
+    if (list.isEmpty) return null;
+    return EventDetailItem.fromMap(Map<String, dynamic>.from(list.first as Map));
+  }
 }

@@ -77,7 +77,7 @@ class _EventControlScreenState extends ConsumerState<EventControlScreen> {
             if (ev == null) {
               return const EmptyView(message: 'Manifestation introuvable.');
             }
-            final base = Env.publicBaseUrl.replaceAll(RegExp(r'/$'), '');
+            final base = Env.effectivePublicBaseUrl;
             final publicPageUrl = '$base/web-public/event.html?slug=${Uri.encodeComponent(ev.slug)}';
             final registerPageUrl = '$base/web-public/register.html?slug=${Uri.encodeComponent(ev.slug)}';
 

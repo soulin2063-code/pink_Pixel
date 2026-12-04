@@ -16,6 +16,7 @@ import '../../shared/empty_view.dart';
 import '../../shared/error_view.dart';
 import '../../shared/loading_view.dart';
 import '../events/events_providers.dart';
+import 'pdf_picker_stub.dart' if (dart.library.js_interop) 'pdf_picker_web.dart';
 import 'submissions_providers.dart';
 
 class _AuthorDraft {
@@ -104,13 +105,23 @@ class _SubmitPaperScreenState extends ConsumerState<SubmitPaperScreen> {
     return doc.save();
   }
 
-  Future<void> _uploadPdf({required bool anonymized}) async {
+  Future<void> _uploadPdf({required bool anonymized, bool pickRealFile = false}) async {
     setState(() {
       _busy = true;
       _error = null;
     });
     try {
-      final bytes = await _buildPdfBytes(anonymized: anonymized);
+      Uint8List bytes;
+      if (pickRealFile) {
+        final picked = await pickPdfFile();
+        if (picked == null) {
+          if (mounted) setState(() => _busy = false);
+          return;
+        }
+        bytes = picked.bytes;
+      } else {
+        bytes = await _buildPdfBytes(anonymized: anonymized);
+      }
       final path = await ref.read(submissionsRepositoryProvider).uploadSubmissionPdf(
             randomUuidName: _randomUuidHex(),
             bytes: bytes,
@@ -389,18 +400,28 @@ class _SubmitPaperScreenState extends ConsumerState<SubmitPaperScreen> {
                         runSpacing: 10,
                         children: [
                           OutlinedButton.icon(
+                            onPressed: _busy ? null : () => _uploadPdf(anonymized: false, pickRealFile: true),
+                            icon: const Icon(Icons.upload_file),
+                            label: Text(_originalPath == null
+                                ? 'Choisir PDF original (.pdf)'
+                                : 'Original : $_originalPath'),
+                          ),
+                          OutlinedButton.icon(
                             onPressed: _busy ? null : () => _uploadPdf(anonymized: false),
                             icon: const Icon(Icons.picture_as_pdf),
-                            label: Text(_originalPath == null
-                                ? StringsFr.attachOriginalPdf
-                                : 'Original : $_originalPath'),
+                            label: const Text('Générer PDF original démo'),
+                          ),
+                          OutlinedButton.icon(
+                            onPressed: _busy ? null : () => _uploadPdf(anonymized: true, pickRealFile: true),
+                            icon: const Icon(Icons.upload_file),
+                            label: Text(_anonymizedPath == null
+                                ? 'Choisir PDF anonymisé (.pdf)'
+                                : 'Anonymisé : $_anonymizedPath'),
                           ),
                           OutlinedButton.icon(
                             onPressed: _busy ? null : () => _uploadPdf(anonymized: true),
                             icon: const Icon(Icons.visibility_off),
-                            label: Text(_anonymizedPath == null
-                                ? StringsFr.attachAnonymizedPdf
-                                : 'Anonymisé : $_anonymizedPath'),
+                            label: const Text('Générer PDF anonymisé démo'),
                           ),
                         ],
                       ),

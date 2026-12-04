@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Simulateur de paiement — R6</title>
+  <link rel="stylesheet" href="./theme.css">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
@@ -25,6 +26,11 @@
     </section>
 
     <section id="state-pay" class="card hidden">
+      <div class="stepper" aria-label="Étapes d’inscription">
+        <span>1. Catégorie</span>
+        <span>2. Informations</span>
+        <span class="current">3. Paiement</span>
+      </div>
       <span id="status-badge" class="badge">En attente</span>
       <h1 id="ev-title"></h1>
       <p id="cat-line" class="muted"></p>

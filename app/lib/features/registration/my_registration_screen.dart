@@ -24,7 +24,8 @@ class MyRegistrationScreen extends ConsumerStatefulWidget {
   final String? initialToken;
 
   @override
-  ConsumerState<MyRegistrationScreen> createState() => _MyRegistrationScreenState();
+  ConsumerState<MyRegistrationScreen> createState() =>
+      _MyRegistrationScreenState();
 }
 
 class _MyRegistrationScreenState extends ConsumerState<MyRegistrationScreen> {
@@ -55,7 +56,10 @@ class _MyRegistrationScreenState extends ConsumerState<MyRegistrationScreen> {
         details: details,
         receiptDoc: doc,
       );
-      await Printing.sharePdf(bytes: bytes, filename: 'recu-${details.registrationId}.pdf');
+      await Printing.sharePdf(
+        bytes: bytes,
+        filename: 'recu-${details.registrationId}.pdf',
+      );
     } finally {
       if (mounted) setState(() => _busyPdf = false);
     }
@@ -71,7 +75,10 @@ class _MyRegistrationScreenState extends ConsumerState<MyRegistrationScreen> {
         details: details,
         badgeDoc: doc,
       );
-      await Printing.sharePdf(bytes: bytes, filename: 'badge-${details.registrationId}.pdf');
+      await Printing.sharePdf(
+        bytes: bytes,
+        filename: 'badge-${details.registrationId}.pdf',
+      );
     } finally {
       if (mounted) setState(() => _busyPdf = false);
     }
@@ -87,7 +94,10 @@ class _MyRegistrationScreenState extends ConsumerState<MyRegistrationScreen> {
         details: details,
         attestationDoc: doc,
       );
-      await Printing.sharePdf(bytes: bytes, filename: 'attestation-${details.registrationId}.pdf');
+      await Printing.sharePdf(
+        bytes: bytes,
+        filename: 'attestation-${details.registrationId}.pdf',
+      );
     } finally {
       if (mounted) setState(() => _busyPdf = false);
     }
@@ -97,7 +107,7 @@ class _MyRegistrationScreenState extends ConsumerState<MyRegistrationScreen> {
     final attemptId = await ref
         .read(registrationsRepositoryProvider)
         .retryPaymentByToken(_activeToken);
-    final base = Env.publicBaseUrl.replaceAll(RegExp(r'/$'), '');
+    final base = Env.effectivePublicBaseUrl;
     final url = attemptId != null
         ? '$base/web-public/pay.html?attempt_id=$attemptId&token=${Uri.encodeComponent(_activeToken)}'
         : '$base/web-public/pay.html?token=${Uri.encodeComponent(_activeToken)}';
@@ -106,15 +116,17 @@ class _MyRegistrationScreenState extends ConsumerState<MyRegistrationScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final roles = ref.watch(myRolesProvider).valueOrNull ?? const <RoleAssignment>[];
+    final roles =
+        ref.watch(myRolesProvider).valueOrNull ?? const <RoleAssignment>[];
     final detailsAsync = _activeToken.isEmpty
         ? null
         : ref.watch(registrationByTokenProvider(_activeToken));
 
+    final publicView = _activeToken.isNotEmpty;
     return AppScaffold(
       title: StringsFr.myRegistrationTitle,
       currentRoute: '/registration',
-      navItems: navItemsForRoles(roles),
+      navItems: publicView ? const <AppNavItem>[] : navItemsForRoles(roles),
       userLabel: roles.isNotEmpty ? roles.first.fullName : 'Participant public',
       onNavigate: (r) => context.go(r),
       body: SingleChildScrollView(
@@ -151,12 +163,14 @@ class _MyRegistrationScreenState extends ConsumerState<MyRegistrationScreen> {
                 loading: () => const LoadingView(),
                 error: (err, _) => ErrorView(
                   message: err.toString(),
-                  onRetry: () => ref.invalidate(registrationByTokenProvider(_activeToken)),
+                  onRetry: () =>
+                      ref.invalidate(registrationByTokenProvider(_activeToken)),
                 ),
                 data: (details) {
                   if (details == null) {
                     return const EmptyView(
-                      message: 'Aucune inscription active trouvée pour ce jeton.',
+                      message:
+                          'Aucune inscription active trouvée pour ce jeton.',
                     );
                   }
                   final receipt = details.docOfType('receipt');
@@ -175,9 +189,7 @@ class _MyRegistrationScreenState extends ConsumerState<MyRegistrationScreen> {
                               Expanded(
                                 child: Text(
                                   details.eventTitle,
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .titleLarge
+                                  style: Theme.of(context).textTheme.titleLarge
                                       ?.copyWith(fontWeight: FontWeight.w700),
                                 ),
                               ),
@@ -187,7 +199,9 @@ class _MyRegistrationScreenState extends ConsumerState<MyRegistrationScreen> {
                           const SizedBox(height: 8),
                           Text('Participant : ${details.fullName}'),
                           Text('Catégorie : ${details.categoryName}'),
-                          Text('Montant : ${AppFormatters.formatDzd(details.amountDue)}'),
+                          Text(
+                            'Montant : ${AppFormatters.formatDzd(details.amountDue)}',
+                          ),
                           Text(
                             'Présence (ATS) : ${details.checkedInAt != null ? AppFormatters.formatDateTime(details.checkedInAt!) : "Non pointée"}',
                           ),
@@ -204,22 +218,35 @@ class _MyRegistrationScreenState extends ConsumerState<MyRegistrationScreen> {
                                 ),
                               if (receipt != null)
                                 FilledButton.icon(
-                                  onPressed: _busyPdf ? null : () => _downloadReceipt(details, receipt),
+                                  onPressed: _busyPdf
+                                      ? null
+                                      : () =>
+                                            _downloadReceipt(details, receipt),
                                   icon: const Icon(Icons.receipt_long),
-                                  label: const Text(StringsFr.downloadReceiptPdf),
+                                  label: const Text(
+                                    StringsFr.downloadReceiptPdf,
+                                  ),
                                 ),
                               if (badge != null)
                                 FilledButton.icon(
-                                  onPressed: _busyPdf ? null : () => _downloadBadge(details, badge),
+                                  onPressed: _busyPdf
+                                      ? null
+                                      : () => _downloadBadge(details, badge),
                                   icon: const Icon(Icons.badge),
                                   label: const Text(StringsFr.downloadBadgePdf),
                                 ),
                               if (attestation != null)
                                 FilledButton.icon(
-                                  onPressed:
-                                      _busyPdf ? null : () => _downloadAttestation(details, attestation),
+                                  onPressed: _busyPdf
+                                      ? null
+                                      : () => _downloadAttestation(
+                                          details,
+                                          attestation,
+                                        ),
                                   icon: const Icon(Icons.workspace_premium),
-                                  label: const Text(StringsFr.downloadAttestationPdf),
+                                  label: const Text(
+                                    StringsFr.downloadAttestationPdf,
+                                  ),
                                 ),
                             ],
                           ),

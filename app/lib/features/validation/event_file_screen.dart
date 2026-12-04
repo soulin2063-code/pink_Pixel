@@ -38,11 +38,14 @@ class _EventFileScreenState extends ConsumerState<EventFileScreen> {
   bool _submitting = false;
   String? _error;
 
+  bool _budgetInitialized = false;
+
   @override
   void initState() {
     super.initState();
     if (widget.inboxItem != null) {
       _budgetCtrl.text = widget.inboxItem!.plannedBudget.toString();
+      _budgetInitialized = true;
     }
   }
 
@@ -85,6 +88,7 @@ class _EventFileScreenState extends ConsumerState<EventFileScreen> {
           );
       ref.invalidate(validationInboxProvider);
       ref.invalidate(eventTimelineProvider(widget.eventId));
+      ref.invalidate(eventDetailsProvider(widget.eventId));
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text(StringsFr.validationSavedMessage)),
@@ -102,13 +106,38 @@ class _EventFileScreenState extends ConsumerState<EventFileScreen> {
   Widget build(BuildContext context) {
     final roles = ref.watch(myRolesProvider).valueOrNull ?? const <RoleAssignment>[];
     final timelineAsync = ref.watch(eventTimelineProvider(widget.eventId));
-    final item = widget.inboxItem;
-    final canAct = item != null && (item.canValidateN2 || item.canValidateN3);
-    final isN3 = item?.canValidateN3 ?? false;
+    final detailAsync = ref.watch(eventDetailsProvider(widget.eventId));
+    final detail = detailAsync.valueOrNull;
+    final inbox = widget.inboxItem;
+
+    final titleFr = detail?.titleFr ?? inbox?.titleFr ?? StringsFr.eventFileTitle;
+    final status = detail?.status ?? inbox?.status;
+    final eventTypeFr = detail?.eventTypeFr ?? inbox?.eventTypeFr ?? '';
+    final institutionName = detail?.institutionName ?? inbox?.institutionName ?? '';
+    final organizerName = detail?.organizerName ?? inbox?.organizerName ?? '';
+    final venue = detail?.venue ?? inbox?.venue ?? '';
+    final startsAt = detail?.startsAt ?? inbox?.startsAt;
+    final endsAt = detail?.endsAt ?? inbox?.endsAt;
+    final plannedBudget = detail?.plannedBudget ?? inbox?.plannedBudget;
+    final allocatedBudget = detail?.allocatedBudget ?? inbox?.allocatedBudget;
+    final budgetCode = detail?.budgetCode ?? inbox?.budgetCode;
+    final canValidateN2 = detail?.canValidateN2 ?? inbox?.canValidateN2 ?? false;
+    final canValidateN3 = detail?.canValidateN3 ?? inbox?.canValidateN3 ?? false;
+    final canAct = canValidateN2 || canValidateN3;
+    final isN3 = canValidateN3;
+
+    if (!_budgetInitialized && plannedBudget != null && plannedBudget > 0) {
+      _budgetInitialized = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _budgetCtrl.text.isEmpty) {
+          _budgetCtrl.text = plannedBudget.toString();
+        }
+      });
+    }
 
     return AppScaffold(
-      title: item?.titleFr ?? StringsFr.eventFileTitle,
-      currentRoute: '/validations',
+      title: titleFr,
+      currentRoute: canAct ? '/validations' : '/events',
       navItems: navItemsForRoles(roles),
       userLabel: roles.isNotEmpty ? roles.first.fullName : null,
       onNavigate: (r) => context.go(r),
@@ -118,7 +147,18 @@ class _EventFileScreenState extends ConsumerState<EventFileScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (item != null)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                onPressed: () => context.go(canAct ? '/validations' : '/events'),
+                icon: const Icon(Icons.arrow_back),
+                label: Text(canAct ? 'Retour aux validations' : 'Retour aux manifestations'),
+              ),
+            ),
+            const SizedBox(height: 8),
+            if (detailAsync.isLoading && inbox == null)
+              const LoadingView()
+            else if (status != null)
               Card(
                 child: Padding(
                   padding: const EdgeInsetsDirectional.all(16),
@@ -131,24 +171,62 @@ class _EventFileScreenState extends ConsumerState<EventFileScreen> {
                         alignment: WrapAlignment.spaceBetween,
                         children: [
                           Text(
-                            item.titleFr,
+                            titleFr,
                             style: Theme.of(context).textTheme.titleLarge?.copyWith(
                                   fontWeight: FontWeight.w700,
                                 ),
                           ),
-                          StatusChip(status: item.status),
+                          StatusChip(status: status),
                         ],
                       ),
                       const SizedBox(height: 8),
-                      Text('${item.eventTypeFr} • ${item.institutionName}'),
-                      Text('Organisateur : ${item.organizerName}'),
-                      Text('Lieu : ${item.venue}'),
-                      Text(
-                        'Dates : ${AppFormatters.formatDate(item.startsAt)} - ${AppFormatters.formatDate(item.endsAt)}',
-                      ),
-                      Text('Budget prévisionnel : ${AppFormatters.formatDzd(item.plannedBudget)}'),
-                      if (item.budgetCode != null)
-                        Text('Code budgétaire : ${item.budgetCode}'),
+                      Text('$eventTypeFr • $institutionName'),
+                      if (organizerName.isNotEmpty) Text('Organisateur : $organizerName'),
+                      if (venue.isNotEmpty) Text('Lieu : $venue'),
+                      if (startsAt != null && endsAt != null)
+                        Text(
+                          'Dates : ${AppFormatters.formatDate(startsAt)} - ${AppFormatters.formatDate(endsAt)}',
+                        ),
+                      if (plannedBudget != null)
+                        Text('Budget prévisionnel : ${AppFormatters.formatDzd(plannedBudget)}'),
+                      if (allocatedBudget != null)
+                        Text('Budget alloué : ${AppFormatters.formatDzd(allocatedBudget)}'),
+                      if (budgetCode != null && budgetCode.isNotEmpty)
+                        Text('Code budgétaire : $budgetCode'),
+                      if (detail != null && detail.objectives.isNotEmpty) ...[
+                        const SizedBox(height: 8),
+                        Text(detail.objectives),
+                      ],
+                      if (detail != null && detail.themes.isNotEmpty) ...[
+                        const SizedBox(height: 10),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: detail.themes
+                              .map((t) => Chip(label: Text(t)))
+                              .toList(growable: false),
+                        ),
+                      ],
+                      if (status == 'returned' &&
+                          detail?.latestReturnReason != null &&
+                          detail!.latestReturnReason!.isNotEmpty) ...[
+                        const SizedBox(height: 10),
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsetsDirectional.all(12),
+                          decoration: BoxDecoration(
+                            color: Theme.of(context).colorScheme.errorContainer,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            '${StringsFr.returnReasonBanner} ${detail.latestReturnReason}',
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.onErrorContainer,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),

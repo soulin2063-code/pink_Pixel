@@ -67,7 +67,7 @@ function transformTestSql(rawSql) {
   // Keep text when explicitly cast or compared with `->>` text operator; otherwise cast known UUID vars to ::uuid.
   const uuidVars = new Set([
     'ev_id', 'ev_x', 'ev_y', 'sub_id', 'sub1', 'sub_org',
-    'ra2', 'ra3', 'ra_m2', 'ra_m3',
+    'ra2', 'ra3', 'ra_m2', 'ra_m3', 'deadline_event_id',
   ]);
   sql = sql.replace(/(payload->>'[^']+'\s*=\s*)?:'([A-Za-z_][A-Za-z0-9_]*)'(::[A-Za-z0-9_]+)?/g, (m, lhs, name, cast) => {
     const expr = `current_setting('r6_test.${name}', true)`;

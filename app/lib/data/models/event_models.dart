@@ -358,3 +358,113 @@ class DemoMailboxItem {
     );
   }
 }
+
+class EventDetailItem {
+  const EventDetailItem({
+    required this.id,
+    required this.eventTypeId,
+    required this.eventTypeFr,
+    required this.institutionId,
+    required this.institutionName,
+    required this.organizerName,
+    required this.titleFr,
+    this.titleEn,
+    required this.slug,
+    required this.objectives,
+    required this.venue,
+    required this.startsAt,
+    required this.endsAt,
+    this.callOpensAt,
+    this.callClosesAt,
+    required this.plannedBudget,
+    this.allocatedBudget,
+    this.budgetCode,
+    required this.reviewersPerPaper,
+    required this.status,
+    required this.callStatus,
+    required this.registrationStatus,
+    required this.phase,
+    this.submittedAt,
+    this.approvedAt,
+    required this.themes,
+    this.latestReturnReason,
+    required this.canValidateN2,
+    required this.canValidateN3,
+    required this.isOrganizer,
+  });
+
+  final String id;
+  final String eventTypeId;
+  final String eventTypeFr;
+  final String institutionId;
+  final String institutionName;
+  final String organizerName;
+  final String titleFr;
+  final String? titleEn;
+  final String slug;
+  final String objectives;
+  final String venue;
+  final DateTime startsAt;
+  final DateTime endsAt;
+  final DateTime? callOpensAt;
+  final DateTime? callClosesAt;
+  final int plannedBudget;
+  final int? allocatedBudget;
+  final String? budgetCode;
+  final int reviewersPerPaper;
+  final String status;
+  final String callStatus;
+  final String registrationStatus;
+  final String phase;
+  final DateTime? submittedAt;
+  final DateTime? approvedAt;
+  final List<String> themes;
+  final String? latestReturnReason;
+  final bool canValidateN2;
+  final bool canValidateN3;
+  final bool isOrganizer;
+
+  factory EventDetailItem.fromMap(Map<String, dynamic> map) {
+    final rawThemes = map['themes'] as List<dynamic>? ?? const <dynamic>[];
+    return EventDetailItem(
+      id: map['id'] as String,
+      eventTypeId: map['event_type_id'] as String,
+      eventTypeFr: map['event_type_fr'] as String? ?? '',
+      institutionId: map['institution_id'] as String,
+      institutionName: map['institution_name'] as String? ?? '',
+      organizerName: map['organizer_name'] as String? ?? '',
+      titleFr: map['title_fr'] as String,
+      titleEn: map['title_en'] as String?,
+      slug: map['slug'] as String,
+      objectives: map['objectives'] as String? ?? '',
+      venue: map['venue'] as String? ?? '',
+      startsAt: DateTime.parse(map['starts_at'] as String),
+      endsAt: DateTime.parse(map['ends_at'] as String),
+      callOpensAt: map['call_opens_at'] != null
+          ? DateTime.tryParse(map['call_opens_at'] as String)
+          : null,
+      callClosesAt: map['call_closes_at'] != null
+          ? DateTime.tryParse(map['call_closes_at'] as String)
+          : null,
+      plannedBudget: (map['planned_budget'] as num?)?.toInt() ?? 0,
+      allocatedBudget: (map['allocated_budget'] as num?)?.toInt(),
+      budgetCode: map['budget_code'] as String?,
+      reviewersPerPaper: (map['reviewers_per_paper'] as num?)?.toInt() ?? 2,
+      status: map['status'] as String,
+      callStatus: map['call_status'] as String? ?? 'not_open',
+      registrationStatus: map['registration_status'] as String? ?? 'not_open',
+      phase: map['phase'] as String? ?? 'upcoming',
+      submittedAt: map['submitted_at'] != null
+          ? DateTime.tryParse(map['submitted_at'] as String)
+          : null,
+      approvedAt: map['approved_at'] != null
+          ? DateTime.tryParse(map['approved_at'] as String)
+          : null,
+      themes: rawThemes.map((e) => e.toString()).toList(growable: false),
+      latestReturnReason: map['latest_return_reason'] as String?,
+      canValidateN2: map['can_validate_n2'] as bool? ?? false,
+      canValidateN3: map['can_validate_n3'] as bool? ?? false,
+      isOrganizer: map['is_organizer'] as bool? ?? false,
+    );
+  }
+}

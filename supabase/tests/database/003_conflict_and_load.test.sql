@@ -95,10 +95,26 @@ select throws_ok(
   'Test 4: submission after call closed is refused'
 );
 
--- Also test deadline timestamp check directly
+-- Use a separate open call so this check does not depend on demo event state.
 reset role;
-update public.events set call_status = 'open', call_closes_at = now() - interval '1 hour' where id = :'ev_id';
 set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"a0000000-0000-0000-0000-000000000001","role":"authenticated"}', true);
+select public.upsert_event_draft(
+  null, '10000000-0000-0000-0000-000000000002', '11111111-0000-0000-0000-000000000013',
+  'Journée Test Date Limite', null, 'coi-deadline-test', 'Objectifs test date limite', 'Amphi C',
+  now() + interval '40 days', now() + interval '41 days', 100000, 2, array['Recherche']
+) as deadline_event_id \gset
+select * from public.submit_event(:'deadline_event_id');
+select set_config('request.jwt.claims', '{"sub":"a0000000-0000-0000-0000-000000000002","role":"authenticated"}', true);
+select public.validate_event(:'deadline_event_id', 'approved', 'OK');
+select set_config('request.jwt.claims', '{"sub":"a0000000-0000-0000-0000-000000000003","role":"authenticated"}', true);
+select public.validate_event(:'deadline_event_id', 'approved', 'OK', null, 100000, 'Amphi C', 'BUD-LIMIT');
+select set_config('request.jwt.claims', '{"sub":"a0000000-0000-0000-0000-000000000001","role":"authenticated"}', true);
+select public.open_call(
+  :'deadline_event_id',
+  now() - interval '2 hours',
+  now() - interval '1 hour'
+);
 select set_config('request.jwt.claims', '{"sub":"a0000000-0000-0000-0000-000000000012","role":"authenticated"}', true);
 select throws_ok(
   format($$ select * from public.submit_paper(
@@ -108,7 +124,7 @@ select throws_ok(
     '[{"full_name":"Dr. Meriem Saidi","email":"auteur1@demo.r6.test","affiliation_text":"RIIMA","is_corresponding":true}]'::jsonb,
     'a0000000-0000-0000-0000-000000000012/late2.pdf',
     null
-  ) $$, :'ev_id'),
+  ) $$, :'deadline_event_id'),
   '22023',
   null,
   'Test 4b: submission after call_closes_at deadline is refused'

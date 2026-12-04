@@ -11,6 +11,7 @@ import '../features/checkin/checkin_screen.dart';
 import '../features/committee/accept_invite_screen.dart';
 import '../features/committee/committee_screen.dart';
 import '../features/demo/demo_mailbox_screen.dart';
+import '../features/demo/gallery_screen.dart';
 import '../features/events/event_form_screen.dart';
 import '../features/events/my_events_screen.dart';
 import '../features/home/home_screen.dart';
@@ -37,9 +38,15 @@ final routerProvider = Provider<GoRouter>((ref) {
       final isPublic = loc == '/public' || loc == '/registration';
       if (isPublic) return null;
       if (session == null && !isLoggingIn) {
-        return '/public';
+        if (loc == '/') return '/public';
+        final nextUri = Uri.encodeComponent(state.uri.toString());
+        return '/login?next=$nextUri';
       }
       if (session != null && isLoggingIn) {
+        final next = state.uri.queryParameters['next'];
+        if (next != null && next.startsWith('/') && !next.startsWith('//')) {
+          return next;
+        }
         return '/';
       }
       return null;
@@ -49,14 +56,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/public',
         builder: (context, state) => const PublicPortalScreen(),
       ),
-      GoRoute(
-        path: '/login',
-        builder: (context, state) => const LoginScreen(),
-      ),
-      GoRoute(
-        path: '/',
-        builder: (context, state) => const HomeScreen(),
-      ),
+      GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
+      GoRoute(path: '/', builder: (context, state) => const HomeScreen()),
       GoRoute(
         path: '/events',
         builder: (context, state) => const MyEventsScreen(),
@@ -67,33 +68,28 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/events/:id',
-        builder: (context, state) => EventFileScreen(
-          eventId: state.pathParameters['id']!,
-        ),
+        builder: (context, state) =>
+            EventFileScreen(eventId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/events/:id/edit',
-        builder: (context, state) => EventFormScreen(
-          existingEvent: state.extra as EventItem?,
-        ),
+        builder: (context, state) =>
+            EventFormScreen(existingEvent: state.extra as EventItem?),
       ),
       GoRoute(
         path: '/events/:id/committee',
-        builder: (context, state) => CommitteeScreen(
-          eventId: state.pathParameters['id']!,
-        ),
+        builder: (context, state) =>
+            CommitteeScreen(eventId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/events/:id/call',
-        builder: (context, state) => CallSettingsScreen(
-          eventId: state.pathParameters['id']!,
-        ),
+        builder: (context, state) =>
+            CallSettingsScreen(eventId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/events/:id/control',
-        builder: (context, state) => EventControlScreen(
-          eventId: state.pathParameters['id']!,
-        ),
+        builder: (context, state) =>
+            EventControlScreen(eventId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/validations',
@@ -152,6 +148,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/demo-mailbox',
         builder: (context, state) => const DemoMailboxScreen(),
+      ),
+      GoRoute(
+        path: '/dev/gallery',
+        builder: (context, state) => const GalleryScreen(),
       ),
     ],
   );

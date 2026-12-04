@@ -12,6 +12,14 @@ web-public/config.js
 # Logs
 .agent-logs/
 
+# Local agent instructions and work notes
+AGENTS.md
+GEMINI.md
+LAUNCH_PROMPT.md
+docs/agent/
+.agent/
+.gemini/
+
 # Flutter / Dart
 .dart_tool/
 .packages
@@ -28,3 +36,5 @@ app/android/local.properties
 *.iml
 .idea/
 .vscode/
+.vercel
+.env*

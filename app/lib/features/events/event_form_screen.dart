@@ -83,6 +83,7 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
   late DateTime _startsAt;
   late DateTime _endsAt;
   bool _saving = false;
+  bool _themesLoaded = false;
   String? _dateError;
   String? _submitError;
 
@@ -214,6 +215,18 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
     final roles = ref.watch(myRolesProvider).valueOrNull ?? const <RoleAssignment>[];
     final typesAsync = ref.watch(eventTypesProvider);
     final instsAsync = ref.watch(institutionsProvider);
+    final existing = widget.existingEvent;
+    if (existing != null && !_themesLoaded) {
+      final detail = ref.watch(eventDetailsProvider(existing.id)).valueOrNull;
+      if (detail != null) {
+        _themesLoaded = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && _themesCtrl.text.isEmpty && detail.themes.isNotEmpty) {
+            _themesCtrl.text = detail.themes.join(', ');
+          }
+        });
+      }
+    }
 
     return AppScaffold(
       title: widget.existingEvent == null

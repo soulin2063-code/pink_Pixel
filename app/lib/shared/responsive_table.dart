@@ -71,6 +71,9 @@ class ResponsiveTable<T> extends StatelessWidget {
             final table = DataTable(
               key: const ValueKey('responsive_table_datatable'),
               showCheckboxColumn: false,
+              dataRowMinHeight: 56,
+              dataRowMaxHeight: double.infinity,
+              columnSpacing: 20,
               columns: columns
                   .map(
                     (col) => DataColumn(

@@ -4,6 +4,9 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p .agent-logs
 
+echo "==> Verify generated design tokens"
+node scripts/generate-theme.mjs --check
+
 echo "==> 1/5 Flutter analyze"
 (cd app && flutter analyze --no-pub)
 

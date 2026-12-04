@@ -56,23 +56,32 @@ class AppScaffold extends StatelessWidget {
 
         switch (size) {
           case LayoutSize.compact:
-            final barItems = navItems.length > 4 ? navItems.sublist(0, 4) : navItems;
-            final barIndex = selectedIndex < barItems.length ? selectedIndex : 0;
+            final barItems = navItems.length > 4
+                ? navItems.sublist(0, 4)
+                : navItems;
+            final barIndex = selectedIndex < barItems.length
+                ? selectedIndex
+                : 0;
             return Scaffold(
               appBar: _buildAppBar(context, showMenuIcon: navItems.length > 4),
-              drawer: navItems.length > 4 ? _buildDrawer(context, selectedIndex) : null,
+              drawer: navItems.length > 4
+                  ? _buildDrawer(context, selectedIndex)
+                  : null,
               body: SafeArea(child: body),
               floatingActionButton: floatingActionButton,
               bottomNavigationBar: barItems.length >= 2
                   ? NavigationBar(
                       key: const ValueKey('app_scaffold_bottom_bar'),
                       selectedIndex: barIndex,
-                      onDestinationSelected: (idx) => onNavigate(barItems[idx].route),
+                      onDestinationSelected: (idx) =>
+                          onNavigate(barItems[idx].route),
                       destinations: barItems
                           .map(
                             (item) => NavigationDestination(
                               icon: Icon(item.icon),
-                              selectedIcon: Icon(item.selectedIcon ?? item.icon),
+                              selectedIcon: Icon(
+                                item.selectedIcon ?? item.icon,
+                              ),
                               label: item.label,
                             ),
                           )
@@ -93,12 +102,15 @@ class AppScaffold extends StatelessWidget {
                         key: const ValueKey('app_scaffold_rail'),
                         selectedIndex: selectedIndex,
                         labelType: NavigationRailLabelType.all,
-                        onDestinationSelected: (idx) => onNavigate(navItems[idx].route),
+                        onDestinationSelected: (idx) =>
+                            onNavigate(navItems[idx].route),
                         destinations: navItems
                             .map(
                               (item) => NavigationRailDestination(
                                 icon: Icon(item.icon),
-                                selectedIcon: Icon(item.selectedIcon ?? item.icon),
+                                selectedIcon: Icon(
+                                  item.selectedIcon ?? item.icon,
+                                ),
                                 label: Text(item.label),
                               ),
                             )
@@ -118,12 +130,13 @@ class AppScaffold extends StatelessWidget {
               body: SafeArea(
                 child: Row(
                   children: [
-                    SizedBox(
-                      key: const ValueKey('app_scaffold_side_menu'),
-                      width: 264,
-                      child: _buildSideMenu(context, selectedIndex),
-                    ),
-                    const VerticalDivider(width: 1),
+                    if (navItems.isNotEmpty)
+                      SizedBox(
+                        key: const ValueKey('app_scaffold_side_menu'),
+                        width: 264,
+                        child: _buildSideMenu(context, selectedIndex),
+                      ),
+                    if (navItems.isNotEmpty) const VerticalDivider(width: 1),
                     Expanded(
                       child: Align(
                         alignment: AlignmentDirectional.topCenter,
@@ -152,16 +165,14 @@ class AppScaffold extends StatelessWidget {
       automaticallyImplyLeading: showMenuIcon,
       title: Row(
         children: [
-          Flexible(
-            child: Text(
-              title,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
+          Flexible(child: Text(title, overflow: TextOverflow.ellipsis)),
           if (Env.isDemo) ...[
             const SizedBox(width: 8),
             Container(
-              padding: const EdgeInsetsDirectional.symmetric(horizontal: 8, vertical: 3),
+              padding: const EdgeInsetsDirectional.symmetric(
+                horizontal: 8,
+                vertical: 3,
+              ),
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.secondaryContainer,
                 borderRadius: BorderRadius.circular(12),
@@ -169,9 +180,9 @@ class AppScaffold extends StatelessWidget {
               child: Text(
                 StringsFr.demoBadge,
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSecondaryContainer,
-                      fontWeight: FontWeight.w700,
-                    ),
+                  color: Theme.of(context).colorScheme.onSecondaryContainer,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ],
@@ -193,7 +204,9 @@ class AppScaffold extends StatelessWidget {
                       child: Row(
                         children: [
                           Icon(
-                            sp == selectedSpace ? Icons.check : Icons.circle_outlined,
+                            sp == selectedSpace
+                                ? Icons.check
+                                : Icons.circle_outlined,
                             size: 18,
                           ),
                           const SizedBox(width: 8),
@@ -260,7 +273,10 @@ class AppScaffold extends StatelessWidget {
           const Divider(height: 1),
           Expanded(
             child: ListView.builder(
-              padding: const EdgeInsetsDirectional.symmetric(vertical: 8, horizontal: 8),
+              padding: const EdgeInsetsDirectional.symmetric(
+                vertical: 8,
+                horizontal: 8,
+              ),
               itemCount: navItems.length,
               itemBuilder: (context, index) {
                 final item = navItems[index];
@@ -274,7 +290,9 @@ class AppScaffold extends StatelessWidget {
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    leading: Icon(isSelected ? (item.selectedIcon ?? item.icon) : item.icon),
+                    leading: Icon(
+                      isSelected ? (item.selectedIcon ?? item.icon) : item.icon,
+                    ),
                     title: Text(item.label),
                     onTap: () {
                       if (closeDrawerOnTap) {

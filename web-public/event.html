@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Manifestation scientifique — R6</title>
+  <link rel="stylesheet" href="./theme.css">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
@@ -184,7 +185,7 @@
         var isLocal = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost');
         var base = (!isLocal && window.location.origin) ? window.location.origin : (cfgBase || window.location.origin);
         el('cta-register').href = './register.html?slug=' + encodeURIComponent(ev.slug);
-        el('cta-submit').href = base ? (base + '/#/submissions') : '#';
+        el('cta-submit').href = base ? (base + '/#/submissions/new') : '#';
         if (ev.registration_status !== 'open') el('cta-register').classList.add('hidden'); else el('cta-register').classList.remove('hidden');
         if (!ev.has_call_for_papers || ev.call_status !== 'open') el('cta-submit').classList.add('hidden'); else el('cta-submit').classList.remove('hidden');
 

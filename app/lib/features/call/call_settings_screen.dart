@@ -8,6 +8,7 @@ import '../../core/strings_fr.dart';
 import '../../data/models/role_assignment.dart';
 import '../../data/repositories/submissions_repository.dart';
 import '../../shared/app_scaffold.dart';
+import '../../shared/status_chip.dart';
 import '../events/events_providers.dart';
 import '../submissions/submissions_providers.dart';
 
@@ -23,6 +24,7 @@ class CallSettingsScreen extends ConsumerStatefulWidget {
 class _CallSettingsScreenState extends ConsumerState<CallSettingsScreen> {
   final _themesCtrl = TextEditingController();
   DateTime _deadline = DateTime.now().add(const Duration(days: 15));
+  bool _prefilled = false;
   bool _busy = false;
   String? _message;
 
@@ -64,6 +66,7 @@ class _CallSettingsScreenState extends ConsumerState<CallSettingsScreen> {
           );
       ref.invalidate(myEventsProvider);
       ref.invalidate(openCallsProvider);
+      ref.invalidate(eventDetailsProvider(widget.eventId));
       setState(() => _message = 'Appel à communications ouvert.');
     } catch (e) {
       setState(() => _message = e.toString());
@@ -83,6 +86,7 @@ class _CallSettingsScreenState extends ConsumerState<CallSettingsScreen> {
             confirmAllAnonymized: false,
           );
       ref.invalidate(myEventsProvider);
+      ref.invalidate(eventDetailsProvider(widget.eventId));
       ref.invalidate(chairDashboardProvider(widget.eventId));
       setState(() => _message =
           'Appel clôturé. Assignés : ${res['assigned_submissions'] ?? 0}, manuels : ${res['needs_manual_submissions'] ?? 0}');
@@ -96,6 +100,22 @@ class _CallSettingsScreenState extends ConsumerState<CallSettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final roles = ref.watch(myRolesProvider).valueOrNull ?? const <RoleAssignment>[];
+    final detail = ref.watch(eventDetailsProvider(widget.eventId)).valueOrNull;
+    if (detail != null && !_prefilled) {
+      _prefilled = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        setState(() {
+          if (_themesCtrl.text.isEmpty && detail.themes.isNotEmpty) {
+            _themesCtrl.text = detail.themes.join(', ');
+          }
+          if (detail.callClosesAt != null) {
+            _deadline = detail.callClosesAt!;
+          }
+        });
+      });
+    }
+
     return AppScaffold(
       title: StringsFr.callSettingsTitle,
       currentRoute: '/events',
@@ -111,11 +131,28 @@ class _CallSettingsScreenState extends ConsumerState<CallSettingsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  StringsFr.callSettingsTitle,
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: 16),
+                if (detail != null) ...[
+                  Wrap(
+                    spacing: 10,
+                    runSpacing: 8,
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        detail.titleFr,
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+                      ),
+                      StatusChip(status: detail.callStatus),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                ] else ...[
+                  Text(
+                    StringsFr.callSettingsTitle,
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: 16),
+                ],
                 TextField(
                   controller: _themesCtrl,
                   decoration: const InputDecoration(labelText: StringsFr.themesLabel),

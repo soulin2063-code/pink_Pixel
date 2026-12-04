@@ -1,0 +1,42 @@
+:root {
+  --primary: #14418C;
+  --primary-dark: #0B2C63;
+  --primary-soft: #E8EEF9;
+  --accent: #E8A33D;
+  --success: #1B7F4B;
+  --success-soft: #EAF6EF;
+  --warning: #B26A00;
+  --warning-soft: #FFF4D6;
+  --danger: #B3261E;
+  --danger-soft: #FDECEA;
+  --info: #1769AA;
+  --info-soft: #EAF3FA;
+  --background: #F5F7FB;
+  --surface: #FFFFFF;
+  --border: #DDE2EC;
+  --text: #14213D;
+  --text-muted: #5B6478;
+  --on-primary: #FFFFFF;
+  --on-surface: #14213D;
+  --on-error: #FFFFFF;
+  --on-error-container: #7F1D1D;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --radius-input: 8px;
+  --radius-card: 12px;
+  --radius-chip: 999px;
+  --content-app: 1120px;
+  --content-public: 960px;
+  --font-family: Inter, Cairo, Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { font-family: var(--font-family); color: var(--text); background: var(--background); }
+body { margin: 0; }
+button, input, select, textarea { font: inherit; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }

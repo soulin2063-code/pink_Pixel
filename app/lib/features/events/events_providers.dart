@@ -36,3 +36,8 @@ final myNotificationsProvider = FutureProvider<List<AppNotificationItem>>((ref) 
 final demoMailboxProvider = FutureProvider<List<DemoMailboxItem>>((ref) async {
   return ref.watch(eventsRepositoryProvider).fetchDemoMailbox();
 });
+
+final eventDetailsProvider =
+    FutureProvider.family<EventDetailItem?, String>((ref, eventId) async {
+  return ref.watch(eventsRepositoryProvider).fetchEventDetails(eventId);
+});

@@ -19,7 +19,8 @@ class ChairDashboardScreen extends ConsumerStatefulWidget {
   const ChairDashboardScreen({super.key});
 
   @override
-  ConsumerState<ChairDashboardScreen> createState() => _ChairDashboardScreenState();
+  ConsumerState<ChairDashboardScreen> createState() =>
+      _ChairDashboardScreenState();
 }
 
 class _ChairDashboardScreenState extends ConsumerState<ChairDashboardScreen> {
@@ -40,7 +41,9 @@ class _ChairDashboardScreenState extends ConsumerState<ChairDashboardScreen> {
   }
 
   Future<void> _showManualAssignDialog(ChairSubmissionRow row) async {
-    final reviewers = await ref.read(eventReviewersProvider(_selectedEventId!).future);
+    final reviewers = await ref.read(
+      eventReviewersProvider(_selectedEventId!).future,
+    );
     if (!mounted) return;
     String? pickedId = reviewers.isNotEmpty ? reviewers.first.memberId : null;
     await showDialog<void>(
@@ -52,22 +55,32 @@ class _ChairDashboardScreenState extends ConsumerState<ChairDashboardScreen> {
             isExpanded: true,
             initialValue: pickedId,
             items: reviewers
-                .map((r) => DropdownMenuItem(
-                      value: r.memberId,
-                      child: Text('${r.fullName} (${r.affiliationText})', overflow: TextOverflow.ellipsis),
-                    ))
+                .map(
+                  (r) => DropdownMenuItem(
+                    value: r.memberId,
+                    child: Text(
+                      '${r.fullName} (${r.affiliationText})',
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                )
                 .toList(growable: false),
             onChanged: (v) => setLocal(() => pickedId = v),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text(StringsFr.cancel)),
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: const Text(StringsFr.cancel),
+            ),
             FilledButton(
               onPressed: pickedId == null
                   ? null
                   : () async {
                       Navigator.of(ctx).pop();
                       await _runAction(
-                        () => ref.read(submissionsRepositoryProvider).manualAssign(
+                        () => ref
+                            .read(submissionsRepositoryProvider)
+                            .manualAssign(
                               submissionId: row.submissionId,
                               memberId: pickedId!,
                             ),
@@ -97,9 +110,18 @@ class _ChairDashboardScreenState extends ConsumerState<ChairDashboardScreen> {
                 isExpanded: true,
                 initialValue: decision,
                 items: const [
-                  DropdownMenuItem(value: 'accepted', child: Text(StringsFr.statusAccepted)),
-                  DropdownMenuItem(value: 'minor_revision', child: Text(StringsFr.statusMinorRevision)),
-                  DropdownMenuItem(value: 'rejected', child: Text(StringsFr.statusRejected)),
+                  DropdownMenuItem(
+                    value: 'accepted',
+                    child: Text(StringsFr.statusAccepted),
+                  ),
+                  DropdownMenuItem(
+                    value: 'minor_revision',
+                    child: Text(StringsFr.statusMinorRevision),
+                  ),
+                  DropdownMenuItem(
+                    value: 'rejected',
+                    child: Text(StringsFr.statusRejected),
+                  ),
                 ],
                 onChanged: (v) => setLocal(() => decision = v ?? 'accepted'),
               ),
@@ -107,17 +129,24 @@ class _ChairDashboardScreenState extends ConsumerState<ChairDashboardScreen> {
               TextField(
                 controller: commentCtrl,
                 maxLines: 3,
-                decoration: const InputDecoration(labelText: 'Commentaire de décision'),
+                decoration: const InputDecoration(
+                  labelText: 'Commentaire de décision',
+                ),
               ),
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text(StringsFr.cancel)),
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: const Text(StringsFr.cancel),
+            ),
             FilledButton(
               onPressed: () async {
                 Navigator.of(ctx).pop();
                 await _runAction(
-                  () => ref.read(submissionsRepositoryProvider).decideSubmission(
+                  () => ref
+                      .read(submissionsRepositoryProvider)
+                      .decideSubmission(
                         submissionId: row.submissionId,
                         decision: decision,
                         comment: commentCtrl.text.trim(),
@@ -136,7 +165,8 @@ class _ChairDashboardScreenState extends ConsumerState<ChairDashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final roles = ref.watch(myRolesProvider).valueOrNull ?? const <RoleAssignment>[];
+    final roles =
+        ref.watch(myRolesProvider).valueOrNull ?? const <RoleAssignment>[];
     final eventsAsync = ref.watch(myChairEventsProvider);
 
     return AppScaffold(
@@ -159,7 +189,9 @@ class _ChairDashboardScreenState extends ConsumerState<ChairDashboardScreen> {
           ),
           data: (events) {
             if (events.isEmpty) {
-              return const EmptyView(message: 'Aucune manifestation sous votre présidence.');
+              return const EmptyView(
+                message: 'Aucune manifestation sous votre présidence.',
+              );
             }
             _selectedEventId ??= events.first.id;
             final current = events.firstWhere(
@@ -176,10 +208,15 @@ class _ChairDashboardScreenState extends ConsumerState<ChairDashboardScreen> {
                   initialValue: current.id,
                   decoration: const InputDecoration(labelText: 'Manifestation'),
                   items: events
-                      .map((e) => DropdownMenuItem(
-                            value: e.id,
-                            child: Text(e.titleFr, overflow: TextOverflow.ellipsis),
-                          ))
+                      .map(
+                        (e) => DropdownMenuItem(
+                          value: e.id,
+                          child: Text(
+                            e.titleFr,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      )
                       .toList(growable: false),
                   onChanged: (v) => setState(() => _selectedEventId = v),
                 ),
@@ -190,7 +227,9 @@ class _ChairDashboardScreenState extends ConsumerState<ChairDashboardScreen> {
                   children: [
                     OutlinedButton(
                       onPressed: () => _runAction(
-                        () => ref.read(submissionsRepositoryProvider).confirmAllAnonymized(current.id),
+                        () => ref
+                            .read(submissionsRepositoryProvider)
+                            .confirmAllAnonymized(current.id),
                         'Toutes les copies anonymisées ont été confirmées.',
                       ),
                       child: const Text(StringsFr.confirmAllAnonAction),
@@ -198,7 +237,9 @@ class _ChairDashboardScreenState extends ConsumerState<ChairDashboardScreen> {
                     if (current.callStatus == 'open')
                       FilledButton(
                         onPressed: () => _runAction(
-                          () => ref.read(submissionsRepositoryProvider).closeCall(
+                          () => ref
+                              .read(submissionsRepositoryProvider)
+                              .closeCall(
                                 eventId: current.id,
                                 confirmAllAnonymized: false,
                               ),
@@ -208,7 +249,9 @@ class _ChairDashboardScreenState extends ConsumerState<ChairDashboardScreen> {
                       ),
                     OutlinedButton(
                       onPressed: () => _runAction(
-                        () => ref.read(submissionsRepositoryProvider).sendReminders(current.id),
+                        () => ref
+                            .read(submissionsRepositoryProvider)
+                            .sendReminders(current.id),
                         'Rappels envoyés aux évaluateurs en attente.',
                       ),
                       child: const Text(StringsFr.sendRemindersAction),
@@ -217,7 +260,10 @@ class _ChairDashboardScreenState extends ConsumerState<ChairDashboardScreen> {
                 ),
                 if (_statusMsg != null) ...[
                   const SizedBox(height: 8),
-                  Text(_statusMsg!, style: const TextStyle(fontWeight: FontWeight.w600)),
+                  Text(
+                    _statusMsg!,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
                 ],
                 const SizedBox(height: 12),
                 Expanded(
@@ -225,7 +271,8 @@ class _ChairDashboardScreenState extends ConsumerState<ChairDashboardScreen> {
                     loading: () => const LoadingView(),
                     error: (err, _) => ErrorView(
                       message: err.toString(),
-                      onRetry: () => ref.invalidate(chairDashboardProvider(current.id)),
+                      onRetry: () =>
+                          ref.invalidate(chairDashboardProvider(current.id)),
                     ),
                     data: (rows) {
                       if (rows.isEmpty) {
@@ -234,8 +281,14 @@ class _ChairDashboardScreenState extends ConsumerState<ChairDashboardScreen> {
                       return ResponsiveTable<ChairSubmissionRow>(
                         items: rows,
                         columns: [
-                          ResponsiveColumn(label: 'N°', cellBuilder: (_, r) => Text(r.number)),
-                          ResponsiveColumn(label: 'Titre', cellBuilder: (_, r) => Text(r.title)),
+                          ResponsiveColumn(
+                            label: 'N°',
+                            cellBuilder: (_, r) => Text(r.number),
+                          ),
+                          ResponsiveColumn(
+                            label: 'Titre',
+                            cellBuilder: (_, r) => Text(r.title),
+                          ),
                           ResponsiveColumn(
                             label: 'Statut',
                             cellBuilder: (_, r) => StatusChip(status: r.status),
@@ -249,41 +302,66 @@ class _ChairDashboardScreenState extends ConsumerState<ChairDashboardScreen> {
                           ),
                           ResponsiveColumn(
                             label: StringsFr.actions,
-                            cellBuilder: (_, r) => Wrap(
-                              spacing: 6,
-                              children: [
-                                if (!r.hasVerifiedAnonFile && r.anonFileId != null)
-                                  TextButton(
-                                    onPressed: () => _runAction(
-                                      () => ref
-                                          .read(submissionsRepositoryProvider)
-                                          .confirmAnonymized(r.submissionId),
-                                      'Anonymisation confirmée (${r.number}).',
+                            cellBuilder: (_, r) => Padding(
+                              padding: const EdgeInsetsDirectional.symmetric(
+                                vertical: 8,
+                              ),
+                              child: SizedBox(
+                                width: 220,
+                                child: Wrap(
+                                  spacing: 8,
+                                  runSpacing: 8,
+                                  children: [
+                                    if (!r.hasVerifiedAnonFile &&
+                                        r.anonFileId != null)
+                                      OutlinedButton(
+                                        onPressed: () => _runAction(
+                                          () => ref
+                                              .read(
+                                                submissionsRepositoryProvider,
+                                              )
+                                              .confirmAnonymized(
+                                                r.submissionId,
+                                              ),
+                                          'Anonymisation confirmée (${r.number}).',
+                                        ),
+                                        child: const Text(
+                                          StringsFr.confirmAnonAction,
+                                        ),
+                                      ),
+                                    OutlinedButton(
+                                      onPressed: () =>
+                                          _showManualAssignDialog(r),
+                                      child: const Text(
+                                        StringsFr.manualAssignAction,
+                                      ),
                                     ),
-                                    child: const Text(StringsFr.confirmAnonAction),
-                                  ),
-                                TextButton(
-                                  onPressed: () => _showManualAssignDialog(r),
-                                  child: const Text(StringsFr.manualAssignAction),
+                                    if (!r.isCallerAuthor && r.decision == null)
+                                      FilledButton(
+                                        onPressed: () => _showDecideDialog(r),
+                                        child: const Text(
+                                          StringsFr.decideAction,
+                                        ),
+                                      ),
+                                    if (!r.isCallerAuthor &&
+                                        r.decision != null &&
+                                        r.reportReleasedAt == null)
+                                      FilledButton(
+                                        onPressed: () => _runAction(
+                                          () => ref
+                                              .read(
+                                                submissionsRepositoryProvider,
+                                              )
+                                              .releaseReport(r.submissionId),
+                                          'Rapport publié (${r.number}).',
+                                        ),
+                                        child: const Text(
+                                          StringsFr.releaseReportAction,
+                                        ),
+                                      ),
+                                  ],
                                 ),
-                                if (!r.isCallerAuthor && r.decision == null)
-                                  TextButton(
-                                    onPressed: () => _showDecideDialog(r),
-                                    child: const Text(StringsFr.decideAction),
-                                  ),
-                                if (!r.isCallerAuthor &&
-                                    r.decision != null &&
-                                    r.reportReleasedAt == null)
-                                  TextButton(
-                                    onPressed: () => _runAction(
-                                      () => ref
-                                          .read(submissionsRepositoryProvider)
-                                          .releaseReport(r.submissionId),
-                                      'Rapport publié (${r.number}).',
-                                    ),
-                                    child: const Text(StringsFr.releaseReportAction),
-                                  ),
-                              ],
+                              ),
                             ),
                           ),
                         ],
@@ -296,7 +374,9 @@ class _ChairDashboardScreenState extends ConsumerState<ChairDashboardScreen> {
                                 Expanded(
                                   child: Text(
                                     r.number,
-                                    style: const TextStyle(fontWeight: FontWeight.w700),
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                    ),
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
@@ -305,14 +385,22 @@ class _ChairDashboardScreenState extends ConsumerState<ChairDashboardScreen> {
                               ],
                             ),
                             const SizedBox(height: 6),
-                            Text(r.title, style: const TextStyle(fontWeight: FontWeight.w600)),
-                            Text('Évaluations : ${r.submittedReviewsCount}/${r.assignedCount}'),
+                            Text(
+                              r.title,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            Text(
+                              'Évaluations : ${r.submittedReviewsCount}/${r.assignedCount}',
+                            ),
                             const SizedBox(height: 8),
                             Wrap(
                               spacing: 8,
                               runSpacing: 6,
                               children: [
-                                if (!r.hasVerifiedAnonFile && r.anonFileId != null)
+                                if (!r.hasVerifiedAnonFile &&
+                                    r.anonFileId != null)
                                   OutlinedButton(
                                     onPressed: () => _runAction(
                                       () => ref
@@ -320,11 +408,15 @@ class _ChairDashboardScreenState extends ConsumerState<ChairDashboardScreen> {
                                           .confirmAnonymized(r.submissionId),
                                       'Anonymisation confirmée (${r.number}).',
                                     ),
-                                    child: const Text(StringsFr.confirmAnonAction),
+                                    child: const Text(
+                                      StringsFr.confirmAnonAction,
+                                    ),
                                   ),
                                 OutlinedButton(
                                   onPressed: () => _showManualAssignDialog(r),
-                                  child: const Text(StringsFr.manualAssignAction),
+                                  child: const Text(
+                                    StringsFr.manualAssignAction,
+                                  ),
                                 ),
                                 if (!r.isCallerAuthor && r.decision == null)
                                   FilledButton(
@@ -341,7 +433,9 @@ class _ChairDashboardScreenState extends ConsumerState<ChairDashboardScreen> {
                                           .releaseReport(r.submissionId),
                                       'Rapport publié (${r.number}).',
                                     ),
-                                    child: const Text(StringsFr.releaseReportAction),
+                                    child: const Text(
+                                      StringsFr.releaseReportAction,
+                                    ),
                                   ),
                               ],
                             ),
