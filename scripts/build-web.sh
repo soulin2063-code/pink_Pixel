@@ -20,6 +20,11 @@ rm -rf dist
 mkdir -p dist/web-public
 cp -R app/build/web/* dist/
 cp -R web-public/* dist/web-public/
+cat > dist/serve.json <<'EOF'
+{
+  "cleanUrls": false
+}
+EOF
 
 echo "==> Secret leakage check on dist/"
 if grep -rnF "service_role" dist/ >/dev/null 2>&1; then
