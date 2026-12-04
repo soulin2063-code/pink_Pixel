@@ -123,6 +123,40 @@ class StringsFr {
   static const String demoMailboxEmpty = 'Aucun e-mail simulé dans la boîte de sortie.';
   static const String openInviteAction = 'Ouvrir l\'invitation';
 
+  // Call & Submissions & Review & Chair (Stage 2)
+  static const String callSettingsTitle = 'Paramètres de l\'appel à communications';
+  static const String openCallAction = 'Ouvrir l\'appel';
+  static const String closeCallNowAction = 'Clôturer l\'appel maintenant';
+  static const String callDeadlineLabel = 'Date limite de soumission';
+  static const String mySubmissionsEmpty = 'Vous n\'avez encore soumis aucun article.';
+  static const String submitPaperAction = 'Soumettre un article';
+  static const String paperTitleLabel = 'Titre de l\'article';
+  static const String paperAbstractLabel = 'Résumé (20 caractères minimum)';
+  static const String paperKeywordsLabel = 'Mots-clés (séparés par des virgules)';
+  static const String paperThemeLabel = 'Thématique';
+  static const String authorsSectionTitle = 'Auteurs et affiliations';
+  static const String addAuthorAction = 'Ajouter un auteur';
+  static const String attachOriginalPdf = 'Préparer & téléverser PDF original';
+  static const String attachAnonymizedPdf = 'Préparer & téléverser PDF anonymisé';
+  static const String pdfUploadedOk = 'PDF téléversé (chemin aléatoire sécurisé)';
+  static const String viewReportAction = 'Voir le rapport anonymisé';
+  static const String reviewerEmpty = 'Aucun article ne vous est assigné pour le moment.';
+  static const String openAnonymizedPdf = 'Ouvrir PDF anonymisé (60s)';
+  static const String submitReviewAction = 'Soumettre l\'évaluation';
+  static const String commentToAuthorsLabel = 'Commentaire pour les auteurs';
+  static const String confidentialCommentLabel = 'Commentaire confidentiel (comité uniquement)';
+  static const String overallPreviewLabel = 'Note globale pondérée (aperçu)';
+  static const String chairEmpty = 'Aucune soumission pour cette manifestation.';
+  static const String confirmAnonAction = 'Confirmer l\'anonymisation';
+  static const String confirmAllAnonAction = 'Tout confirmer';
+  static const String sendRemindersAction = 'Envoyer des rappels';
+  static const String manualAssignAction = 'Affecter manuellement';
+  static const String decideAction = 'Décider';
+  static const String releaseReportAction = 'Publier le rapport';
+
+  // Stage 3 labels (registration / checkin)
+  static const String checkinTitle = 'Contrôle d\'accès (ATS)';
+
   // Status labels
   static const String statusDraft = 'Brouillon';
   static const String statusSubmitted = 'Soumis';

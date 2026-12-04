@@ -3,7 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../data/models/event_models.dart';
+import '../data/models/submission_models.dart';
 import '../features/auth/login_screen.dart';
+import '../features/call/call_settings_screen.dart';
+import '../features/chair/chair_dashboard_screen.dart';
 import '../features/committee/accept_invite_screen.dart';
 import '../features/committee/committee_screen.dart';
 import '../features/demo/demo_mailbox_screen.dart';
@@ -11,6 +14,9 @@ import '../features/events/event_form_screen.dart';
 import '../features/events/my_events_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/notifications/notifications_screen.dart';
+import '../features/review/reviewer_submissions_screen.dart';
+import '../features/submissions/my_submissions_screen.dart';
+import '../features/submissions/submit_paper_screen.dart';
 import '../features/validation/event_file_screen.dart';
 import '../features/validation/validation_inbox_screen.dart';
 import 'auth_provider.dart';
@@ -68,6 +74,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(
+        path: '/events/:id/call',
+        builder: (context, state) => CallSettingsScreen(
+          eventId: state.pathParameters['id']!,
+        ),
+      ),
+      GoRoute(
         path: '/validations',
         builder: (context, state) => const ValidationInboxScreen(),
       ),
@@ -86,24 +98,26 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/submissions',
-        builder: (context, state) => const ModulePlaceholderScreen(
-          title: StringsFr.navSubmissions,
-          route: '/submissions',
-        ),
+        builder: (context, state) => const MySubmissionsScreen(),
+      ),
+      GoRoute(
+        path: '/submissions/new',
+        builder: (context, state) => const SubmitPaperScreen(),
       ),
       GoRoute(
         path: '/reviews',
-        builder: (context, state) => const ModulePlaceholderScreen(
-          title: StringsFr.navReviews,
-          route: '/reviews',
+        builder: (context, state) => const ReviewerSubmissionsScreen(),
+      ),
+      GoRoute(
+        path: '/reviews/:assignmentId',
+        builder: (context, state) => ReviewFormScreen(
+          assignmentId: state.pathParameters['assignmentId']!,
+          item: state.extra as ReviewerSubmissionItem?,
         ),
       ),
       GoRoute(
         path: '/chair',
-        builder: (context, state) => const ModulePlaceholderScreen(
-          title: StringsFr.navChair,
-          route: '/chair',
-        ),
+        builder: (context, state) => const ChairDashboardScreen(),
       ),
       GoRoute(
         path: '/checkin',

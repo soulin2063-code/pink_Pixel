@@ -112,6 +112,11 @@ class MyEventsScreen extends ConsumerWidget {
                         onPressed: () => context.go('/events/${ev.id}/committee'),
                         child: const Text(StringsFr.navCommittee),
                       ),
+                      if (ev.status == 'approved')
+                        TextButton(
+                          onPressed: () => context.go('/events/${ev.id}/call'),
+                          child: const Text('Appel'),
+                        ),
                     ],
                   ),
                 ),
