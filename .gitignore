@@ -1,0 +1,29 @@
+# Environments & secrets
+.env
+.env.*
+!.env.example
+supabase/.env
+supabase/.temp/
+supabase/.branches/
+
+# Generated public config
+web-public/config.js
+
+# Logs
+.agent-logs/
+
+# Flutter / Dart
+.dart_tool/
+.packages
+build/
+**/build/
+**/.dart_tool/
+**/doc/api/
+.flutter-plugins
+.flutter-plugins-dependencies
+app/android/.gradle/
+app/android/captures/
+app/android/local.properties
+*.iml
+.idea/
+.vscode/
