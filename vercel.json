@@ -1,4 +1,5 @@
 {
+  "cleanUrls": false,
   "buildCommand": "bash scripts/build-web.sh",
   "outputDirectory": "dist",
   "headers": [

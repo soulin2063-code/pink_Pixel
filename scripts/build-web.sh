@@ -20,6 +20,36 @@ rm -rf dist
 mkdir -p dist/web-public
 cp -R app/build/web/* dist/
 cp -R web-public/* dist/web-public/
+cat > dist/serve.json <<'EOF'
+{
+  "cleanUrls": false
+}
+EOF
+cat > dist/vercel.json <<'EOF'
+{
+  "cleanUrls": false,
+  "headers": [
+    {
+      "source": "/web-public/event.html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=60, stale-while-revalidate=300"
+        }
+      ]
+    },
+    {
+      "source": "/web-public/(verify|pay|register)\\.html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    }
+  ]
+}
+EOF
 
 echo "==> Secret leakage check on dist/"
 if grep -rnF "service_role" dist/ >/dev/null 2>&1; then
