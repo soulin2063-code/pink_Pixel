@@ -15,6 +15,7 @@ import '../features/events/event_form_screen.dart';
 import '../features/events/my_events_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/notifications/notifications_screen.dart';
+import '../features/public_portal/public_portal_screen.dart';
 import '../features/registration/event_control_screen.dart';
 import '../features/registration/my_registration_screen.dart';
 import '../features/review/reviewer_submissions_screen.dart';
@@ -28,14 +29,15 @@ final routerProvider = Provider<GoRouter>((ref) {
   final authState = ref.watch(authStateProvider);
 
   return GoRouter(
-    initialLocation: '/',
+    initialLocation: '/public',
     redirect: (BuildContext context, GoRouterState state) {
       final session = authState.valueOrNull;
-      final isLoggingIn = state.matchedLocation == '/login';
-      final isPublicReg = state.matchedLocation == '/registration';
-      if (isPublicReg) return null;
+      final loc = state.matchedLocation;
+      final isLoggingIn = loc == '/login';
+      final isPublic = loc == '/public' || loc == '/registration';
+      if (isPublic) return null;
       if (session == null && !isLoggingIn) {
-        return '/login';
+        return '/public';
       }
       if (session != null && isLoggingIn) {
         return '/';
@@ -43,6 +45,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       return null;
     },
     routes: [
+      GoRoute(
+        path: '/public',
+        builder: (context, state) => const PublicPortalScreen(),
+      ),
       GoRoute(
         path: '/login',
         builder: (context, state) => const LoginScreen(),

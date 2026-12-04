@@ -12,6 +12,7 @@ import 'package:r6_events/features/events/events_providers.dart';
 import 'package:r6_events/features/events/my_events_screen.dart';
 import 'package:r6_events/features/home/home_screen.dart';
 import 'package:r6_events/features/notifications/notifications_screen.dart';
+import 'package:r6_events/features/public_portal/public_portal_screen.dart';
 import 'package:r6_events/features/registration/my_registration_screen.dart';
 import 'package:r6_events/features/review/reviewer_submissions_screen.dart';
 import 'package:r6_events/features/submissions/my_submissions_screen.dart';
@@ -76,6 +77,7 @@ void main() {
   );
 
   final screens = <String, Widget>{
+    'PublicPortalScreen': const PublicPortalScreen(),
     'HomeScreen': const HomeScreen(),
     'MyEventsScreen': const MyEventsScreen(),
     'ValidationInboxScreen': const ValidationInboxScreen(),
@@ -141,6 +143,38 @@ void main() {
               ),
               myNotificationsProvider.overrideWith((_) async => const <AppNotificationItem>[]),
               demoMailboxProvider.overrideWith((_) async => const <DemoMailboxItem>[]),
+              publicEventsFeedProvider.overrideWith(
+                (_) async => [
+                  PublicEventSummary(
+                    id: 'e1',
+                    slug: 'journee-ia-2026',
+                    titleFr: 'Journée IA & Systèmes 2026',
+                    eventTypeFr: 'Journée d\'étude',
+                    institutionName: 'Laboratoire RIIMA',
+                    venue: 'Grand Amphithéâtre',
+                    startsAt: DateTime.utc(2026, 12, 20),
+                    endsAt: DateTime.utc(2026, 12, 21),
+                    callStatus: 'open',
+                    registrationStatus: 'open',
+                    phase: 'upcoming',
+                    hasCallForPapers: true,
+                  ),
+                  PublicEventSummary(
+                    id: 'e0',
+                    slug: 'colloque-passe-2025',
+                    titleFr: 'Colloque Passé 2025',
+                    eventTypeFr: 'Conférence',
+                    institutionName: 'Université A',
+                    venue: 'Amphi B',
+                    startsAt: DateTime.utc(2025, 11, 10),
+                    endsAt: DateTime.utc(2025, 11, 11),
+                    callStatus: 'closed',
+                    registrationStatus: 'closed',
+                    phase: 'ended',
+                    hasCallForPapers: true,
+                  ),
+                ],
+              ),
             ],
             child: MaterialApp(
               theme: AppTheme.light(),

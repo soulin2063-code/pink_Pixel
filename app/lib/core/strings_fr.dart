@@ -40,6 +40,12 @@ class StringsFr {
   static const String demoPickerTitle = 'Comptes de démonstration';
   static const String demoPickerSubtitle = 'Connexion rapide (mot de passe partagé DemoR6!2026)';
   static const String demoUseAccount = 'Utiliser';
+  static const String publicPortalTitle = 'Portail des manifestations scientifiques';
+  static const String publicUpcomingHeading = 'Manifestations à venir / en cours';
+  static const String publicPastHeading = 'Manifestations passées';
+  static const String publicUpcomingEmpty = 'Aucune manifestation à venir publiée.';
+  static const String publicPastEmpty = 'Aucune manifestation passée archivée.';
+  static const String viewPublicPortal = 'Voir les manifestations publiques';
 
   // Navigation items
   static const String navHome = 'Accueil';

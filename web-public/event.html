@@ -88,6 +88,10 @@
           notFoundTitle: 'Manifestation introuvable',
           notFoundBody: "Cette manifestation n'existe pas ou n'est pas encore publiée (validation N3 requise).",
           listTitle: 'Manifestations scientifiques publiées',
+          upcomingHeading: 'Manifestations à venir',
+          pastHeading: 'Manifestations passées',
+          noUpcoming: 'Aucune manifestation à venir pour le moment.',
+          noPast: 'Aucune manifestation passée enregistrée.',
           noPublished: 'Aucune manifestation publiée pour le moment.',
           dates: 'Dates :',
           venue: 'Lieu :',
@@ -110,6 +114,10 @@
           notFoundTitle: 'Event not found',
           notFoundBody: 'This event does not exist or is not published yet (N3 approval required).',
           listTitle: 'Published scientific events',
+          upcomingHeading: 'Upcoming events',
+          pastHeading: 'Past events',
+          noUpcoming: 'No upcoming events at the moment.',
+          noPast: 'No past events recorded.',
           noPublished: 'No published events yet.',
           dates: 'Dates:',
           venue: 'Venue:',
@@ -222,28 +230,42 @@
         el('lbl-list-title').textContent = t('listTitle');
         var box = el('events-list');
         box.innerHTML = '';
-        if (!currentList || !currentList.length) {
-          var p = document.createElement('p');
-          p.className = 'muted';
-          p.textContent = t('noPublished');
-          box.appendChild(p);
-          return;
+        var list = currentList || [];
+        var upcoming = list.filter(function (ev) { return ev.phase !== 'ended'; });
+        var past = list.filter(function (ev) { return ev.phase === 'ended'; });
+
+        function appendSection(headingText, items, emptyText) {
+          var h2 = document.createElement('h2');
+          h2.textContent = headingText;
+          h2.style.marginTop = '16px';
+          box.appendChild(h2);
+          if (!items.length) {
+            var p = document.createElement('p');
+            p.className = 'muted';
+            p.textContent = emptyText;
+            box.appendChild(p);
+            return;
+          }
+          items.forEach(function (ev) {
+            var card = document.createElement('div');
+            card.className = 'card';
+            var h = document.createElement('h3');
+            h.style.margin = '0 0 6px';
+            var a = document.createElement('a');
+            a.href = '?slug=' + encodeURIComponent(ev.slug);
+            a.textContent = lang === 'fr' ? ev.title_fr : (ev.title_en || ev.title_fr);
+            h.appendChild(a);
+            var meta = document.createElement('p');
+            meta.className = 'muted';
+            meta.textContent = (ev.event_type_fr ? ev.event_type_fr + ' • ' : '') + (ev.venue || '') + ' • ' + fmtDate(ev.starts_at);
+            card.appendChild(h);
+            card.appendChild(meta);
+            box.appendChild(card);
+          });
         }
-        currentList.forEach(function (ev) {
-          var card = document.createElement('div');
-          card.className = 'card';
-          var h = document.createElement('h2');
-          var a = document.createElement('a');
-          a.href = '?slug=' + encodeURIComponent(ev.slug);
-          a.textContent = lang === 'fr' ? ev.title_fr : (ev.title_en || ev.title_fr);
-          h.appendChild(a);
-          var meta = document.createElement('p');
-          meta.className = 'muted';
-          meta.textContent = (ev.venue || '') + ' • ' + fmtDate(ev.starts_at);
-          card.appendChild(h);
-          card.appendChild(meta);
-          box.appendChild(card);
-        });
+
+        appendSection(t('upcomingHeading'), upcoming, t('noUpcoming'));
+        appendSection(t('pastHeading'), past, t('noPast'));
       }
 
       function applyStaticLabels() {
@@ -292,7 +314,7 @@
             show('state-error');
           });
       } else {
-        fetch(baseUrl + '/rest/v1/v_public_events?select=id,slug,title_fr,title_en,venue,starts_at&order=starts_at.asc', {
+        fetch(baseUrl + '/rest/v1/v_public_events?select=id,slug,title_fr,title_en,venue,starts_at,phase,event_type_fr&order=starts_at.asc', {
           headers: headers()
         })
           .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })

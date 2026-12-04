@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/auth_provider.dart';
 import '../../core/env.dart';
@@ -152,6 +153,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                       ),
                                     )
                                   : const Text(StringsFr.signInButton),
+                            ),
+                            const SizedBox(height: 10),
+                            OutlinedButton.icon(
+                              onPressed: () => context.go('/public'),
+                              icon: const Icon(Icons.public),
+                              label: const Text(StringsFr.viewPublicPortal),
                             ),
                           ],
                         ),
