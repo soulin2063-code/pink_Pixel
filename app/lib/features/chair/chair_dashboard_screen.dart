@@ -293,7 +293,14 @@ class _ChairDashboardScreenState extends ConsumerState<ChairDashboardScreen> {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text(r.number, style: const TextStyle(fontWeight: FontWeight.w700)),
+                                Expanded(
+                                  child: Text(
+                                    r.number,
+                                    style: const TextStyle(fontWeight: FontWeight.w700),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
                                 StatusChip(status: r.status),
                               ],
                             ),

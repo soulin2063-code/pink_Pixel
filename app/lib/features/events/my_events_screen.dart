@@ -112,11 +112,16 @@ class MyEventsScreen extends ConsumerWidget {
                         onPressed: () => context.go('/events/${ev.id}/committee'),
                         child: const Text(StringsFr.navCommittee),
                       ),
-                      if (ev.status == 'approved')
+                      if (ev.status == 'approved') ...[
                         TextButton(
                           onPressed: () => context.go('/events/${ev.id}/call'),
                           child: const Text('Appel'),
                         ),
+                        TextButton(
+                          onPressed: () => context.go('/events/${ev.id}/control'),
+                          child: const Text('Pilotage'),
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -169,6 +174,16 @@ class MyEventsScreen extends ConsumerWidget {
                         onPressed: () => context.go('/events/${ev.id}/committee'),
                         child: const Text(StringsFr.navCommittee),
                       ),
+                      if (ev.status == 'approved') ...[
+                        OutlinedButton(
+                          onPressed: () => context.go('/events/${ev.id}/call'),
+                          child: const Text('Appel'),
+                        ),
+                        OutlinedButton(
+                          onPressed: () => context.go('/events/${ev.id}/control'),
+                          child: const Text('Pilotage'),
+                        ),
+                      ],
                     ],
                   ),
                 ],

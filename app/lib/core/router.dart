@@ -7,6 +7,7 @@ import '../data/models/submission_models.dart';
 import '../features/auth/login_screen.dart';
 import '../features/call/call_settings_screen.dart';
 import '../features/chair/chair_dashboard_screen.dart';
+import '../features/checkin/checkin_screen.dart';
 import '../features/committee/accept_invite_screen.dart';
 import '../features/committee/committee_screen.dart';
 import '../features/demo/demo_mailbox_screen.dart';
@@ -14,13 +15,14 @@ import '../features/events/event_form_screen.dart';
 import '../features/events/my_events_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/notifications/notifications_screen.dart';
+import '../features/registration/event_control_screen.dart';
+import '../features/registration/my_registration_screen.dart';
 import '../features/review/reviewer_submissions_screen.dart';
 import '../features/submissions/my_submissions_screen.dart';
 import '../features/submissions/submit_paper_screen.dart';
 import '../features/validation/event_file_screen.dart';
 import '../features/validation/validation_inbox_screen.dart';
 import 'auth_provider.dart';
-import 'strings_fr.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final authState = ref.watch(authStateProvider);
@@ -30,6 +32,8 @@ final routerProvider = Provider<GoRouter>((ref) {
     redirect: (BuildContext context, GoRouterState state) {
       final session = authState.valueOrNull;
       final isLoggingIn = state.matchedLocation == '/login';
+      final isPublicReg = state.matchedLocation == '/registration';
+      if (isPublicReg) return null;
       if (session == null && !isLoggingIn) {
         return '/login';
       }
@@ -80,6 +84,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(
+        path: '/events/:id/control',
+        builder: (context, state) => EventControlScreen(
+          eventId: state.pathParameters['id']!,
+        ),
+      ),
+      GoRoute(
         path: '/validations',
         builder: (context, state) => const ValidationInboxScreen(),
       ),
@@ -121,9 +131,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/checkin',
-        builder: (context, state) => const ModulePlaceholderScreen(
-          title: StringsFr.navCheckin,
-          route: '/checkin',
+        builder: (context, state) => const CheckinScreen(),
+      ),
+      GoRoute(
+        path: '/registration',
+        builder: (context, state) => MyRegistrationScreen(
+          initialToken: state.uri.queryParameters['token'],
         ),
       ),
       GoRoute(

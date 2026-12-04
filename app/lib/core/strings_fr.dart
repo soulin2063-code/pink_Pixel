@@ -154,8 +154,31 @@ class StringsFr {
   static const String decideAction = 'Décider';
   static const String releaseReportAction = 'Publier le rapport';
 
-  // Stage 3 labels (registration / checkin)
+  // Stage 3 labels (registration / checkin / documents)
   static const String checkinTitle = 'Contrôle d\'accès (ATS)';
+  static const String eventControlTitle = 'Pilotage & Inscriptions';
+  static const String myRegistrationTitle = 'Mon inscription & Documents';
+  static const String openRegistrationAction = 'Ouvrir les inscriptions';
+  static const String endEventAction = 'Clôturer la manifestation';
+  static const String issueAttestationsAction = 'Émettre les attestations';
+  static const String openPublicPageAction = 'Ouvrir page publique';
+  static const String openPublicRegisterAction = 'Ouvrir formulaire d\'inscription';
+  static const String tokenInputLabel = 'Jeton personnel d\'inscription';
+  static const String loadRegistrationAction = 'Afficher mon dossier';
+  static const String downloadReceiptPdf = 'Télécharger le reçu (PDF)';
+  static const String downloadBadgePdf = 'Télécharger le badge QR (PDF)';
+  static const String downloadAttestationPdf = 'Télécharger l\'attestation QR (PDF)';
+  static const String payOnlineAction = 'Procéder / Réessayer le paiement';
+  static const String scanCodeHint = 'Code du badge QR';
+  static const String validateScanAction = 'Valider le passage';
+  static const String toggleCameraScan = 'Scanner avec la caméra';
+  static const String cameraWebFallback =
+      'Sur navigateur ou sans caméra, saisissez ou collez le code du badge ci-dessous.';
+  static const String scanResultOk = 'ACCÈS AUTORISÉ — Présence enregistrée';
+  static const String scanResultAlready = 'DÉJÀ ENREGISTRÉ — Badge déjà scanné';
+  static const String scanResultNotPaid = 'REFUSÉ — Inscription non payée';
+  static const String scanResultInvalid = 'INVALIDE — Code inconnu ou non-badge';
+  static const String scanResultWrongEvent = 'MAUVAISE MANIFESTATION — Badge d\'un autre événement';
 
   // Status labels
   static const String statusDraft = 'Brouillon';

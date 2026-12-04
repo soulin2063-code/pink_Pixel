@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Simulateur de paiement — R6</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="./event.html">R6 Paiement simulé (SATIM / CIB)</a>
+      <span class="badge badge-warn">Prototype sécurisé</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="state-loading" class="card">
+      <p class="muted">Chargement du dossier de paiement...</p>
+    </section>
+
+    <section id="state-error" class="card hidden">
+      <h1>Dossier introuvable</h1>
+      <p id="err-msg" class="muted">Jeton ou tentative de paiement invalide.</p>
+    </section>
+
+    <section id="state-pay" class="card hidden">
+      <span id="status-badge" class="badge">En attente</span>
+      <h1 id="ev-title"></h1>
+      <p id="cat-line" class="muted"></p>
+
+      <div id="amount-box" class="price-box">Montant dû (serveur) : —</div>
+      <div id="feedback-box" class="alert hidden" role="status"></div>
+
+      <div id="pay-controls">
+        <p class="muted">Choisissez l’issue simulée de la passerelle (aucune donnée bancaire n’est enregistrée) :</p>
+        <div class="cta-row">
+          <button id="btn-success" class="btn btn-primary" type="button">Succès</button>
+          <button id="btn-failure" class="btn btn-danger" type="button">Échec</button>
+          <button id="btn-timeout" class="btn" type="button">Pas de réponse</button>
+        </div>
+      </div>
+
+      <div id="retry-controls" class="cta-row hidden">
+        <button id="btn-retry" class="btn btn-secondary" type="button">Réessayer le paiement</button>
+      </div>
+
+      <div id="paid-controls" class="hidden">
+        <div class="alert alert-ok">
+          <strong>Paiement confirmé !</strong> Votre reçu et votre badge QR ont été générés.
+        </div>
+        <ul id="doc-list" class="clean"></ul>
+        <div class="cta-row">
+          <a id="lnk-my-reg" class="btn btn-primary" href="#">Mon inscription (Reçu &amp; Badge PDF)</a>
+        </div>
+      </div>
+
+      <p class="muted" style="margin-top: 16px; font-size: 0.85rem;">
+        Actualisation automatique toutes les 2 secondes • Jeton personnel : <code id="tok-preview" class="mono"></code>
+      </p>
+    </section>
+  </main>
+
+  <script src="./config.js"></script>
+  <script>
+    (function () {
+      function el(id) { return document.getElementById(id); }
+      function show(id) { el(id).classList.remove('hidden'); }
+      function hide(id) { el(id).classList.add('hidden'); }
+
+      function formatDzd(n) {
+        return new Intl.NumberFormat('fr-FR').format(Number(n || 0)) + ' DA';
+      }
+
+      var cfg = window.R6 || {};
+      var baseUrl = (cfg.url || '').replace(/\/$/, '');
+      var params = new URLSearchParams(window.location.search);
+      var token = (params.get('token') || '').trim();
+      var attemptId = (params.get('attempt_id') || '').trim();
+
+      if (!baseUrl || !cfg.anonKey || !token) {
+        hide('state-loading');
+        show('state-error');
+        return;
+      }
+
+      var headers = {
+        'apikey': cfg.anonKey,
+        'Authorization': 'Bearer ' + cfg.anonKey,
+        'Content-Type': 'application/json'
+      };
+
+      el('tok-preview').textContent = token.slice(0, 8) + '...';
+      var appBase = (cfg.baseUrl || '').replace(/\/$/, '');
+      el('lnk-my-reg').href = appBase
+        ? appBase + '/#/registration?token=' + encodeURIComponent(token)
+        : '../app/build/web/#/registration?token=' + encodeURIComponent(token);
+
+      function showFeedback(text, cls) {
+        var box = el('feedback-box');
+        box.className = 'alert ' + cls;
+        box.textContent = text;
+        show('feedback-box');
+      }
+
+      function renderStatus(reg) {
+        if (!reg) {
+          hide('state-loading');
+          hide('state-pay');
+          show('state-error');
+          return;
+        }
+        el('ev-title').textContent = reg.event_title;
+        el('cat-line').textContent = 'Catégorie : ' + reg.category_name;
+        el('amount-box').textContent = 'Montant dû (serveur) : ' + formatDzd(reg.amount_due);
+
+        if (reg.open_attempt_id) {
+          attemptId = reg.open_attempt_id;
+        }
+
+        var badge = el('status-badge');
+        if (reg.status === 'paid') {
+          badge.className = 'badge';
+          badge.textContent = 'Payé';
+          hide('pay-controls');
+          hide('retry-controls');
+          show('paid-controls');
+
+          var ul = el('doc-list');
+          ul.innerHTML = '';
+          (reg.documents || []).forEach(function (d) {
+            var li = document.createElement('li');
+            var label = d.type === 'receipt' ? 'Reçu' : (d.type === 'badge' ? 'Badge QR' : 'Attestation');
+            li.textContent = label + ' — Code : ' + d.verification_code;
+            ul.appendChild(li);
+          });
+        } else {
+          badge.className = 'badge badge-warn';
+          badge.textContent = 'En attente de paiement';
+          hide('paid-controls');
+          if (reg.open_attempt_id) {
+            show('pay-controls');
+            hide('retry-controls');
+          } else {
+            hide('pay-controls');
+            show('retry-controls');
+          }
+        }
+
+        hide('state-loading');
+        show('state-pay');
+      }
+
+      function pollStatus() {
+        fetch(baseUrl + '/rest/v1/rpc/registration_status_by_token', {
+          method: 'POST',
+          headers: headers,
+          body: JSON.stringify({ p_access_token: token })
+        })
+          .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+          .then(renderStatus)
+          .catch(function () {});
+      }
+
+      function sendOutcome(outcome) {
+        if (!attemptId) {
+          showFeedback('Aucune tentative ouverte. Cliquez sur Réessayer.', 'alert-warn');
+          return;
+        }
+        fetch(baseUrl + '/functions/v1/mock-gateway', {
+          method: 'POST',
+          headers: headers,
+          body: JSON.stringify({ attempt_id: attemptId, outcome: outcome })
+        })
+          .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+          .then(function (res) {
+            if (outcome === 'no_response') {
+              showFeedback('La passerelle n’a pas répondu. Vous pouvez attendre ou réessayer.', 'alert-warn');
+            } else if (outcome === 'failure') {
+              showFeedback('Paiement refusé (simulé). Cliquez sur « Réessayer le paiement ».', 'alert-err');
+            } else if (res.ok) {
+              showFeedback('Notification de paiement envoyée, confirmation en cours...', 'alert-ok');
+            } else {
+              showFeedback((res.data && res.data.error) || 'Erreur passerelle.', 'alert-err');
+            }
+            pollStatus();
+          })
+          .catch(function (err) {
+            showFeedback(err.message || 'Erreur réseau.', 'alert-err');
+          });
+      }
+
+      el('btn-success').addEventListener('click', function () { sendOutcome('success'); });
+      el('btn-failure').addEventListener('click', function () { sendOutcome('failure'); });
+      el('btn-timeout').addEventListener('click', function () { sendOutcome('no_response'); });
+
+      el('btn-retry').addEventListener('click', function () {
+        fetch(baseUrl + '/rest/v1/rpc/retry_payment_by_token', {
+          method: 'POST',
+          headers: headers,
+          body: JSON.stringify({ p_access_token: token })
+        })
+          .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+          .then(function (rows) {
+            if (Array.isArray(rows) && rows[0] && rows[0].attempt_id) {
+              attemptId = rows[0].attempt_id;
+              showFeedback('Nouvelle tentative prête (' + attemptId.slice(0, 8) + ').', 'alert-ok');
+            }
+            pollStatus();
+          })
+          .catch(function (err) {
+            showFeedback(err.message || 'Impossible de relancer.', 'alert-err');
+          });
+      });
+
+      pollStatus();
+      setInterval(pollStatus, 2000);
+    })();
+  </script>
+</body>
+</html>

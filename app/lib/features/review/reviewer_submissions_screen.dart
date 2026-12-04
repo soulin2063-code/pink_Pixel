@@ -92,7 +92,14 @@ class ReviewerSubmissionsScreen extends ConsumerWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(i.submissionNumber, style: const TextStyle(fontWeight: FontWeight.w700)),
+                      Expanded(
+                        child: Text(
+                          i.submissionNumber,
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
                       StatusChip(
                         status: i.assignmentStatus == 'submitted' ? 'accepted' : 'under_review',
                         customLabel: i.assignmentStatus == 'submitted' ? 'Soumise' : 'À évaluer',

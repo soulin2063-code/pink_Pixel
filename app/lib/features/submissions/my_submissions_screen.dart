@@ -97,7 +97,14 @@ class MySubmissionsScreen extends ConsumerWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(s.number, style: const TextStyle(fontWeight: FontWeight.w700)),
+                      Expanded(
+                        child: Text(
+                          s.number,
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
                       StatusChip(status: s.status),
                     ],
                   ),

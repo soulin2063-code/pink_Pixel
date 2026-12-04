@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inscription — R6 Manifestations Scientifiques</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a id="lnk-back" class="brand" href="./event.html">R6 Manifestations Scientifiques</a>
+      <span class="badge">Inscription publique</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="state-loading" class="card">
+      <p class="muted">Chargement des tarifs et des modalités...</p>
+    </section>
+
+    <section id="state-closed" class="card hidden">
+      <h1>Inscriptions indisponibles</h1>
+      <p id="closed-msg" class="muted">Les inscriptions pour cette manifestation ne sont pas ouvertes.</p>
+      <div class="cta-row">
+        <a id="lnk-event-back" class="btn" href="./event.html">Retour à la manifestation</a>
+      </div>
+    </section>
+
+    <section id="state-form" class="card hidden">
+      <h1 id="ev-title"></h1>
+      <p id="ev-meta" class="muted"></p>
+
+      <div id="err-box" class="alert alert-err hidden" role="alert"></div>
+
+      <form id="reg-form">
+        <div class="field">
+          <label for="category">Catégorie de participant</label>
+          <select id="category" required></select>
+        </div>
+
+        <div id="price-box" class="price-box">Tarif serveur : —</div>
+
+        <div class="field">
+          <label for="full_name">Nom complet</label>
+          <input id="full_name" type="text" required minlength="2" placeholder="Dr. Sara Benali">
+        </div>
+
+        <div class="field">
+          <label for="email">Adresse e-mail</label>
+          <input id="email" type="email" required placeholder="participant@univ.dz">
+        </div>
+
+        <div class="field">
+          <label for="affiliation">Établissement / Laboratoire</label>
+          <input id="affiliation" type="text" placeholder="Université A - Laboratoire ...">
+        </div>
+
+        <div class="cta-row">
+          <button id="btn-submit" class="btn btn-primary" type="submit">Continuer vers le paiement</button>
+          <a id="btn-cancel" class="btn" href="./event.html">Annuler</a>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script src="./config.js"></script>
+  <script>
+    (function () {
+      function el(id) { return document.getElementById(id); }
+      function show(id) { el(id).classList.remove('hidden'); }
+      function hide(id) { el(id).classList.add('hidden'); }
+
+      function formatDzd(n) {
+        return new Intl.NumberFormat('fr-FR').format(Number(n || 0)) + ' DA';
+      }
+
+      var cfg = window.R6 || {};
+      var baseUrl = (cfg.url || '').replace(/\/$/, '');
+      var params = new URLSearchParams(window.location.search);
+      var slug = params.get('slug') || '';
+
+      if (!baseUrl || !cfg.anonKey || !slug) {
+        hide('state-loading');
+        if (!slug) el('closed-msg').textContent = 'Paramètre ?slug=... manquant dans l’URL.';
+        show('state-closed');
+        return;
+      }
+
+      el('lnk-back').href = './event.html?slug=' + encodeURIComponent(slug);
+      el('lnk-event-back').href = './event.html?slug=' + encodeURIComponent(slug);
+      el('btn-cancel').href = './event.html?slug=' + encodeURIComponent(slug);
+
+      var headers = {
+        'apikey': cfg.anonKey,
+        'Authorization': 'Bearer ' + cfg.anonKey,
+        'Content-Type': 'application/json'
+      };
+
+      var categories = [];
+
+      function updatePriceBox() {
+        var sel = el('category').value;
+        var found = categories.find(function (c) { return c.id === sel; });
+        el('price-box').textContent = found
+          ? 'Tarif calculé côté serveur : ' + formatDzd(found.price) + ' (' + found.name_fr + ')'
+          : 'Tarif serveur : —';
+      }
+
+      fetch(baseUrl + '/rest/v1/rpc/get_public_event', {
+        method: 'POST',
+        headers: headers,
+        body: JSON.stringify({ p_slug: slug })
+      })
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(function (data) {
+          if (!data || !data.event || data.event.registration_status !== 'open') {
+            hide('state-loading');
+            show('state-closed');
+            return null;
+          }
+          var ev = data.event;
+          el('ev-title').textContent = ev.title_fr;
+          el('ev-meta').textContent = (ev.venue || '') + ' — ' + (ev.institution_name || '');
+          return fetch(
+            baseUrl + '/rest/v1/registration_categories?event_id=eq.' + encodeURIComponent(ev.id) + '&select=id,code,name_fr,price,currency&order=sort_order.asc',
+            { headers: headers }
+          ).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+        })
+        .then(function (cats) {
+          if (!cats) return;
+          categories = cats;
+          if (!categories.length) {
+            hide('state-loading');
+            el('closed-msg').textContent = 'Aucune catégorie d’inscription configurée.';
+            show('state-closed');
+            return;
+          }
+          var sel = el('category');
+          sel.innerHTML = '';
+          categories.forEach(function (c) {
+            var opt = document.createElement('option');
+            opt.value = c.id;
+            opt.textContent = c.name_fr + ' — ' + formatDzd(c.price);
+            sel.appendChild(opt);
+          });
+          sel.addEventListener('change', updatePriceBox);
+          updatePriceBox();
+          hide('state-loading');
+          show('state-form');
+        })
+        .catch(function (err) {
+          hide('state-loading');
+          el('closed-msg').textContent = err.message || 'Erreur réseau.';
+          show('state-closed');
+        });
+
+      el('reg-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        hide('err-box');
+        var btn = el('btn-submit');
+        btn.disabled = true;
+
+        fetch(baseUrl + '/functions/v1/create-registration', {
+          method: 'POST',
+          headers: headers,
+          body: JSON.stringify({
+            event_slug: slug,
+            category_id: el('category').value,
+            full_name: el('full_name').value.trim(),
+            email: el('email').value.trim(),
+            affiliation_text: el('affiliation').value.trim()
+          })
+        })
+          .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+          .then(function (res) {
+            if (!res.ok) {
+              throw new Error(res.data && res.data.error ? res.data.error : 'Inscription impossible');
+            }
+            var d = res.data;
+            var target = './pay.html?token=' + encodeURIComponent(d.access_token);
+            if (d.attempt_id) {
+              target += '&attempt_id=' + encodeURIComponent(d.attempt_id);
+            }
+            window.location.href = target;
+          })
+          .catch(function (err) {
+            el('err-box').textContent = err.message || 'Erreur lors de l’inscription.';
+            show('err-box');
+            btn.disabled = false;
+          });
+      });
+    })();
+  </script>
+</body>
+</html>
