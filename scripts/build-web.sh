@@ -16,8 +16,17 @@ echo "==> Building Flutter Web (--release)"
 (cd app && flutter build web --release --no-pub --no-wasm-dry-run --dart-define-from-file="../${ENV_FILE}")
 
 echo "==> Assembling Vercel static bundle in dist/"
+if [[ -d dist/.vercel ]]; then
+  rm -rf .agent-logs/tmp-vercel-link
+  mkdir -p .agent-logs/tmp-vercel-link
+  cp -R dist/.vercel .agent-logs/tmp-vercel-link/
+fi
 rm -rf dist
 mkdir -p dist/web-public
+if [[ -d .agent-logs/tmp-vercel-link/.vercel ]]; then
+  cp -R .agent-logs/tmp-vercel-link/.vercel dist/
+  rm -rf .agent-logs/tmp-vercel-link
+fi
 cp -R app/build/web/* dist/
 cp -R web-public/* dist/web-public/
 cat > dist/serve.json <<'EOF'

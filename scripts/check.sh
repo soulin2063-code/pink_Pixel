@@ -11,9 +11,14 @@ echo "==> 2/5 Flutter tests"
 (cd app && flutter test --no-pub)
 
 echo "==> 3/5 Supabase pgTAP tests"
-supabase test db
+PROJECT_REF="${SUPABASE_PROJECT_REF:-hmpckzqovluegqlbkkfv}"
+if [[ "${SUPABASE_LOCAL:-0}" == "1" ]]; then
+  supabase test db
+else
+  node scripts/run-sql-tests.mjs
+fi
 
-echo "==> 4/5 Secret leakage check on app/build/web and web-public"
+echo "==> 4/5 Secret leakage check on app/build/web, web-public and dist"
 FORBIDDEN_PATTERNS=("service_role" "sb_secret_" "SERVICE_ROLE_KEY")
 if [[ -f supabase/.env ]]; then
   HMAC_VAL="$(grep -E '^GATEWAY_HMAC_SECRET=' supabase/.env | head -n1 | cut -d'=' -f2- | tr -d '\r' || true)"
@@ -29,6 +34,7 @@ fi
 SCAN_DIRS=()
 [[ -d app/build/web ]] && SCAN_DIRS+=("app/build/web")
 [[ -d web-public ]] && SCAN_DIRS+=("web-public")
+[[ -d dist ]] && SCAN_DIRS+=("dist")
 
 if [[ ${#SCAN_DIRS[@]} -gt 0 ]]; then
   for pat in "${FORBIDDEN_PATTERNS[@]}"; do
@@ -41,9 +47,8 @@ if [[ ${#SCAN_DIRS[@]} -gt 0 ]]; then
 fi
 
 echo "==> 5/5 Public schema privileges report -> .agent-logs/privileges.txt"
-DB_CONTAINER="supabase_db_Manifestations_scientifiques"
-docker exec "${DB_CONTAINER}" psql -U postgres -d postgres -X -A -t -c "
-SELECT '--- VIEWS IN PUBLIC ---'
+PRIV_SQL="
+SELECT '--- VIEWS IN PUBLIC ---' AS report
 UNION ALL
 SELECT table_schema || '.' || table_name || ' | ' || grantee || ' | ' || privilege_type
 FROM information_schema.role_table_grants
@@ -71,6 +76,13 @@ WHERE p.pronamespace = 'public'::regnamespace
     OR (r.rolname <> 'PUBLIC' AND has_function_privilege(r.rolname, p.oid, 'EXECUTE'))
   )
 ORDER BY 1;
-" > .agent-logs/privileges.txt
+"
+if [[ "${SUPABASE_LOCAL:-0}" == "1" ]]; then
+  DB_CONTAINER="supabase_db_Manifestations_scientifiques"
+  docker exec "${DB_CONTAINER}" psql -U postgres -d postgres -X -A -t -c "${PRIV_SQL}" > .agent-logs/privileges.txt
+else
+  printf '%s\n' "${PRIV_SQL}" > .agent-logs/priv_query.sql
+  supabase db query --remote="${PROJECT_REF}" --read-only -f .agent-logs/priv_query.sql > .agent-logs/privileges.txt
+fi
 
 echo "All gates passed. Privileges report written to .agent-logs/privileges.txt"
