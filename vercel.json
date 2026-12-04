@@ -1,0 +1,22 @@
+{
+  "headers": [
+    {
+      "source": "/web-public/event.html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=60, stale-while-revalidate=300"
+        }
+      ]
+    },
+    {
+      "source": "/web-public/(verify|pay|register)\\.html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    }
+  ]
+}

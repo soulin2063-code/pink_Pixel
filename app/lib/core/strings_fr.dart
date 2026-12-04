@@ -11,6 +11,9 @@ class StringsFr {
   static const String save = 'Enregistrer';
   static const String saveDraft = 'Enregistrer le brouillon';
   static const String submit = 'Soumettre';
+  static const String create = 'Nouvelle manifestation';
+  static const String edit = 'Modifier';
+  static const String openFile = 'Ouvrir le dossier';
   static const String cancel = 'Annuler';
   static const String close = 'Fermer';
   static const String confirm = 'Confirmer';
@@ -21,6 +24,7 @@ class StringsFr {
   static const String noRecords = 'Aucun élément trouvé.';
   static const String roleSwitcherLabel = 'Espace actif (UI)';
   static const String signedInAs = 'Connecté en tant que';
+  static const String actions = 'Actions';
 
   // Auth & Login
   static const String loginTitle = 'Connexion à la plateforme R6';
@@ -53,9 +57,71 @@ class StringsFr {
   static const String homeWelcome = 'Tableau de bord';
   static const String homeRolesTitle = 'Vos rôles actifs (base de données)';
   static const String homeNoRoles = 'Aucun rôle institutionnel global (espace auteur / participant).';
-  static const String homeQuickAccess = 'Accès rapide';
   static const String moduleUnderConstruction = 'Ce module sera activé dans la prochaine étape.';
   static const String scopeGlobal = 'Portée globale (Rectorat)';
+
+  // Events & Proposal Form (T1.2)
+  static const String myEventsEmpty = 'Vous n\'avez encore proposé aucune manifestation.';
+  static const String eventFormTitleNew = 'Proposer une manifestation';
+  static const String eventFormTitleEdit = 'Modifier la proposition';
+  static const String eventTypeLabel = 'Type de manifestation';
+  static const String institutionLabel = 'Structure organisatrice';
+  static const String titleFrLabel = 'Titre (français)';
+  static const String titleEnLabel = 'Titre (anglais, optionnel)';
+  static const String venueLabel = 'Lieu / Amphithéâtre';
+  static const String objectivesLabel = 'Objectifs scientifiques';
+  static const String startsAtLabel = 'Date et heure de début';
+  static const String endsAtLabel = 'Date et heure de fin';
+  static const String plannedBudgetLabel = 'Budget prévisionnel (DZD)';
+  static const String reviewersCountLabel = 'Évaluateurs par article';
+  static const String themesLabel = 'Thématiques (séparées par des virgules)';
+  static const String validationTitleMin = 'Le titre doit contenir au moins 5 caractères.';
+  static const String validationTypeRequired = 'Veuillez sélectionner un type.';
+  static const String validationInstitutionRequired = 'Veuillez sélectionner une structure.';
+  static const String validationVenueRequired = 'Le lieu est requis.';
+  static const String validationObjectivesRequired = 'Les objectifs sont requis (5 car. min).';
+  static const String validationBudgetPositive = 'Le budget doit être supérieur à 0 DA.';
+  static const String validationStartFuture = 'La date de début doit être dans le futur.';
+  static const String validationEndAfterStart = 'La fin doit être postérieure ou égale au début.';
+  static const String draftSavedMessage = 'Brouillon enregistré.';
+  static const String eventSubmittedTitle = 'Proposition soumise';
+  static const String returnReasonBanner = 'Motif du retour :';
+
+  // Validation N2/N3 (T1.3)
+  static const String validationInboxEmpty = 'Aucun dossier en attente de validation.';
+  static const String eventFileTitle = 'Dossier de manifestation';
+  static const String timelineTitle = 'Historique et traçabilité';
+  static const String decisionTitle = 'Décision de validation';
+  static const String opinionLabel = 'Avis / Observations';
+  static const String resourcesLabel = 'Moyens alloués (salles, matériel)';
+  static const String allocatedBudgetLabel = 'Budget alloué (DZD)';
+  static const String budgetCodeLabel = 'Code budgétaire';
+  static const String returnReasonLabel = 'Motif de retour (10 caractères minimum)';
+  static const String approveAction = 'Approuver';
+  static const String returnAction = 'Retourner';
+  static const String validationReturnReasonMin = 'Le motif doit contenir au moins 10 caractères.';
+  static const String validationAllocatedRequired = 'Budget alloué (> 0) et code budgétaire requis.';
+  static const String validationSavedMessage = 'Décision enregistrée.';
+
+  // Committee, Invitations, Notifications (T1.4)
+  static const String committeeEmpty = 'Aucun membre dans le comité pour le moment.';
+  static const String addCommitteeMember = 'Ajouter un membre';
+  static const String fullNameLabel = 'Nom complet';
+  static const String roleLabel = 'Rôle';
+  static const String roleChair = 'Président (Chair)';
+  static const String roleReviewer = 'Évaluateur';
+  static const String externalMemberLabel = 'Membre externe';
+  static const String affiliationLabel = 'Affiliation';
+  static const String inviteSentBadge = 'Invitation générée';
+  static const String inviteAcceptedBadge = 'Acceptée';
+  static const String inviteAcceptTitle = 'Accepter l\'invitation au comité';
+  static const String inviteTokenLabel = 'Jeton d\'invitation';
+  static const String inviteAcceptButton = 'Accepter et rejoindre l\'espace évaluateur';
+  static const String inviteAcceptedSuccess = 'Invitation acceptée avec succès.';
+  static const String notificationsEmpty = 'Aucune notification.';
+  static const String markAsRead = 'Marquer comme lu';
+  static const String demoMailboxEmpty = 'Aucun e-mail simulé dans la boîte de sortie.';
+  static const String openInviteAction = 'Ouvrir l\'invitation';
 
   // Status labels
   static const String statusDraft = 'Brouillon';

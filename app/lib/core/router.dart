@@ -2,8 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../data/models/event_models.dart';
 import '../features/auth/login_screen.dart';
+import '../features/committee/accept_invite_screen.dart';
+import '../features/committee/committee_screen.dart';
+import '../features/demo/demo_mailbox_screen.dart';
+import '../features/events/event_form_screen.dart';
+import '../features/events/my_events_screen.dart';
 import '../features/home/home_screen.dart';
+import '../features/notifications/notifications_screen.dart';
+import '../features/validation/event_file_screen.dart';
+import '../features/validation/validation_inbox_screen.dart';
 import 'auth_provider.dart';
 import 'strings_fr.dart';
 
@@ -34,16 +43,45 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/events',
-        builder: (context, state) => const ModulePlaceholderScreen(
-          title: StringsFr.navEvents,
-          route: '/events',
+        builder: (context, state) => const MyEventsScreen(),
+      ),
+      GoRoute(
+        path: '/events/new',
+        builder: (context, state) => const EventFormScreen(),
+      ),
+      GoRoute(
+        path: '/events/:id',
+        builder: (context, state) => EventFileScreen(
+          eventId: state.pathParameters['id']!,
+        ),
+      ),
+      GoRoute(
+        path: '/events/:id/edit',
+        builder: (context, state) => EventFormScreen(
+          existingEvent: state.extra as EventItem?,
+        ),
+      ),
+      GoRoute(
+        path: '/events/:id/committee',
+        builder: (context, state) => CommitteeScreen(
+          eventId: state.pathParameters['id']!,
         ),
       ),
       GoRoute(
         path: '/validations',
-        builder: (context, state) => const ModulePlaceholderScreen(
-          title: StringsFr.navValidations,
-          route: '/validations',
+        builder: (context, state) => const ValidationInboxScreen(),
+      ),
+      GoRoute(
+        path: '/validations/:id',
+        builder: (context, state) => EventFileScreen(
+          eventId: state.pathParameters['id']!,
+          inboxItem: state.extra as ValidationInboxItem?,
+        ),
+      ),
+      GoRoute(
+        path: '/invite',
+        builder: (context, state) => AcceptInviteScreen(
+          initialToken: state.uri.queryParameters['token'],
         ),
       ),
       GoRoute(
@@ -76,17 +114,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/notifications',
-        builder: (context, state) => const ModulePlaceholderScreen(
-          title: StringsFr.navNotifications,
-          route: '/notifications',
-        ),
+        builder: (context, state) => const NotificationsScreen(),
       ),
       GoRoute(
         path: '/demo-mailbox',
-        builder: (context, state) => const ModulePlaceholderScreen(
-          title: StringsFr.navDemoMailbox,
-          route: '/demo-mailbox',
-        ),
+        builder: (context, state) => const DemoMailboxScreen(),
       ),
     ],
   );
