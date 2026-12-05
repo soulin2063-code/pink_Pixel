@@ -22,6 +22,7 @@ class BrandLogo extends StatelessWidget {
       asset,
       height: height,
       fit: BoxFit.contain,
+      alignment: AlignmentDirectional.centerStart,
       filterQuality: FilterQuality.high,
       errorBuilder: (context, error, stackTrace) => Semantics(
         label: 'U.events',

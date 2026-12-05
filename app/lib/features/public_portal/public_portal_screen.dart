@@ -190,18 +190,18 @@ BoxDecoration _glass(
   final dark = c.isDark;
   return BoxDecoration(
     color: dark
-        ? cs.surface.withValues(alpha: 0.62)
-        : cs.surface.withValues(alpha: 0.9),
+        ? cs.surface.withValues(alpha: 0.86)
+        : cs.surface.withValues(alpha: 0.92),
     borderRadius: BorderRadius.circular(radius),
     border: Border.all(
       color: active
-          ? cs.primary.withValues(alpha: 0.9)
-          : cs.outlineVariant.withValues(alpha: dark ? 0.75 : 1),
+          ? cs.primary.withValues(alpha: 0.95)
+          : cs.outlineVariant.withValues(alpha: dark ? 0.9 : 1),
     ),
     boxShadow: glow
         ? [
             BoxShadow(
-              color: cs.primary.withValues(alpha: dark ? 0.28 : 0.16),
+              color: cs.primary.withValues(alpha: dark ? 0.22 : 0.16),
               blurRadius: 44,
               spreadRadius: -10,
               offset: const Offset(0, 18),
@@ -548,10 +548,10 @@ class _PortalHeader extends ConsumerWidget {
             decoration: BoxDecoration(
               color: Theme.of(context)
                   .scaffoldBackgroundColor
-                  .withValues(alpha: dark ? 0.55 : 0.72),
+                  .withValues(alpha: dark ? 0.82 : 0.85),
               border: Border(
                 bottom: BorderSide(
-                  color: cs.outlineVariant.withValues(alpha: 0.6),
+                  color: cs.outlineVariant.withValues(alpha: 0.85),
                 ),
               ),
             ),
@@ -565,9 +565,8 @@ class _PortalHeader extends ConsumerWidget {
           borderRadius: BorderRadius.circular(12),
           onTap: () => context.go('/public'),
           child: SizedBox(
-            width: compact ? 96 : 180,
             height: 38,
-            child: const BrandLogo(height: 38),
+            child: BrandLogo(height: compact ? 32 : 38),
           ),
         ),
       ),
