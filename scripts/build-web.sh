@@ -3,17 +3,60 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-ENV_FILE="${1:-.env.local}"
-if [[ ! -f "${ENV_FILE}" ]]; then
-  echo "ERROR: ${ENV_FILE} not found. Copy .env.example or set SUPABASE_URL / SUPABASE_ANON_KEY." >&2
+ENV_FILE="${1:-}"
+if [[ -z "$ENV_FILE" && -z "${VERCEL:-}" && -f .env.local ]]; then
+  ENV_FILE=".env.local"
+fi
+
+get_var() {
+  local key="$1"
+  local line
+  line="$(grep -m1 -E "^${key}=" "$ENV_FILE" || true)"
+  printf '%s' "${line#*=}" | tr -d '\r'
+}
+
+if [[ -n "$ENV_FILE" ]]; then
+  if [[ ! -f "$ENV_FILE" ]]; then
+    echo "ERROR: ${ENV_FILE} not found." >&2
+    exit 1
+  fi
+  SUPABASE_URL="$(get_var SUPABASE_URL)"
+  SUPABASE_ANON_KEY="$(get_var SUPABASE_ANON_KEY)"
+  PUBLIC_BASE_URL="$(get_var PUBLIC_BASE_URL)"
+  DEMO="$(get_var DEMO)"
+fi
+
+SUPABASE_URL="${SUPABASE_URL:-}"
+SUPABASE_ANON_KEY="${SUPABASE_ANON_KEY:-}"
+PUBLIC_BASE_URL="${PUBLIC_BASE_URL:-}"
+DEMO="${DEMO:-false}"
+
+if [[ -z "$SUPABASE_URL" || -z "$SUPABASE_ANON_KEY" ]]; then
+  echo "ERROR: Set SUPABASE_URL and SUPABASE_ANON_KEY in Vercel Project Settings > Environment Variables, or provide an env file." >&2
   exit 1
 fi
 
-echo "==> Generating web-public/config.js from ${ENV_FILE}"
+if [[ -z "$PUBLIC_BASE_URL" ]]; then
+  if [[ "${VERCEL_ENV:-}" == "production" && -n "${VERCEL_PROJECT_PRODUCTION_URL:-}" ]]; then
+    PUBLIC_BASE_URL="https://${VERCEL_PROJECT_PRODUCTION_URL}"
+  elif [[ -n "${VERCEL_URL:-}" ]]; then
+    PUBLIC_BASE_URL="https://${VERCEL_URL}"
+  else
+    PUBLIC_BASE_URL="http://127.0.0.1:8080"
+  fi
+fi
+
+export SUPABASE_URL SUPABASE_ANON_KEY PUBLIC_BASE_URL DEMO
+
+echo "==> Generating web-public/config.js"
 ./scripts/gen-web-config.sh "${ENV_FILE}"
 
 echo "==> Building Flutter Web (--release)"
-(cd app && flutter build web --release --no-pub --no-wasm-dry-run --dart-define-from-file="../${ENV_FILE}")
+(cd app && flutter build web --release --no-pub --no-wasm-dry-run \
+  --dart-define="SUPABASE_URL=${SUPABASE_URL}" \
+  --dart-define="SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY}" \
+  --dart-define="PUBLIC_BASE_URL=${PUBLIC_BASE_URL}" \
+  --dart-define="DEMO=${DEMO}")
 
 echo "==> Assembling Vercel static bundle in dist/"
 if [[ -d dist/.vercel ]]; then

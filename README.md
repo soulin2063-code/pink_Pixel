@@ -71,12 +71,13 @@ Tous les comptes démo partagent le mot de passe unique **`DemoR6!2026`** :
    supabase secrets set SERVICE_ROLE_KEY=... GATEWAY_HMAC_SECRET=... PUBLIC_BASE_URL=...
    supabase functions deploy signed-file-url create-registration mock-gateway payment-webhook --no-verify-jwt
    ```
-2. Construire le bundle web + pages publiques :
+2. Pour les déploiements Git sur Vercel, ajouter `SUPABASE_URL` et `SUPABASE_ANON_KEY` dans **Project Settings → Environment Variables** pour Preview et Production. `DEMO=true` active le panneau des comptes de démonstration; `PUBLIC_BASE_URL` est facultatif (Vercel le déduit de l'URL de déploiement). Ne jamais ajouter `SERVICE_ROLE_KEY` ou `GATEWAY_HMAC_SECRET` aux variables client Vercel; les conserver dans les secrets Supabase.
+3. Construire le bundle web + pages publiques localement (Vercel utilise les variables d'environnement du projet et n'a pas besoin de `.env.local`) :
    ```bash
    bash scripts/build-web.sh .env.production
    ```
-3. Déployer avec `vercel --prod` (`vercel.json` inclut les en-têtes `Cache-Control`).
-4. Construire l'APK Android :
+4. Déployer avec `vercel --prod` (`vercel.json` inclut les en-têtes `Cache-Control`).
+5. Construire l'APK Android :
    ```bash
    bash scripts/build-apk.sh .env.production
    ```
