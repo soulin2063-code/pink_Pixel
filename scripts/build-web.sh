@@ -49,7 +49,7 @@ fi
 export SUPABASE_URL SUPABASE_ANON_KEY PUBLIC_BASE_URL DEMO
 
 echo "==> Generating web-public/config.js"
-./scripts/gen-web-config.sh "${ENV_FILE}"
+bash scripts/gen-web-config.sh "${ENV_FILE}"
 
 echo "==> Building Flutter Web (--release)"
 (cd app && flutter build web --release --no-pub --no-wasm-dry-run \
