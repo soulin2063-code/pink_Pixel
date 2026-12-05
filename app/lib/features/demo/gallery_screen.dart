@@ -8,7 +8,7 @@ class GalleryScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Galerie du design R6')),
+      appBar: AppBar(title: const Text('Galerie du design U.events')),
       body: SingleChildScrollView(
         padding: const EdgeInsetsDirectional.all(24),
         child: ConstrainedBox(
@@ -17,7 +17,7 @@ class GalleryScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
-                'Manifestations scientifiques',
+                'U.events',
                 style: TextStyle(fontSize: 32, fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 24),

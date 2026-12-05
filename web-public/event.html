@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Manifestation scientifique — R6</title>
+  <title>Manifestation scientifique — U.events</title>
   <link rel="stylesheet" href="./theme.css">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
   <header class="topbar">
     <div class="wrap topbar-inner">
-      <a class="brand" href="./event.html">R6 Manifestations Scientifiques</a>
+      <a class="brand" href="./event.html">U.events</a>
       <div class="lang-toggle" role="group" aria-label="Langue">
         <button id="btn-fr" class="btn-sm" type="button" aria-pressed="true">FR</button>
         <button id="btn-en" class="btn-sm" type="button" aria-pressed="false">EN</button>
@@ -35,6 +35,7 @@
 
     <article id="state-detail" class="hidden">
       <section class="card">
+        <img id="ev-cover" class="event-cover hidden" alt="">
         <span id="ev-type" class="badge"></span>
         <h1 id="ev-title"></h1>
         <p id="ev-institution" class="muted"></p>
@@ -162,9 +163,28 @@
         };
       }
 
+      function resolveMediaUrl(url) {
+        if (!url) return '';
+        if (url.indexOf('/media/') === 0) return '.' + url;
+        return url;
+      }
+
       function renderDetail() {
         if (!currentData || !currentData.event) return;
         var ev = currentData.event;
+        var mediaList = currentData.media || [];
+        var rawCover = ev.cover_image_url || (mediaList[0] && mediaList[0].media_url) || '';
+        var coverSrc = resolveMediaUrl(rawCover);
+        var coverEl = el('ev-cover');
+        if (coverSrc) {
+          coverEl.src = coverSrc;
+          coverEl.alt = (mediaList[0] && mediaList[0].alt_text) || (lang === 'fr' ? ev.title_fr : (ev.title_en || ev.title_fr)) || '';
+          coverEl.onerror = function () { coverEl.classList.add('hidden'); };
+          coverEl.classList.remove('hidden');
+        } else {
+          coverEl.classList.add('hidden');
+          coverEl.removeAttribute('src');
+        }
         el('ev-type').textContent = lang === 'fr' ? (ev.event_type_fr || '') : (ev.event_type_en || ev.event_type_fr || '');
         el('ev-title').textContent = lang === 'fr' ? ev.title_fr : (ev.title_en || ev.title_fr);
         el('ev-institution').textContent = ev.institution_name || '';
@@ -251,7 +271,19 @@
           }
           items.forEach(function (ev) {
             var card = document.createElement('div');
-            card.className = 'card';
+            card.className = 'card event-list-card';
+            var coverSrc = resolveMediaUrl(ev.cover_image_url);
+            if (coverSrc) {
+              var img = document.createElement('img');
+              img.className = 'event-thumb';
+              img.src = coverSrc;
+              img.alt = lang === 'fr' ? ev.title_fr : (ev.title_en || ev.title_fr);
+              img.loading = 'lazy';
+              img.onerror = function () { img.remove(); };
+              card.appendChild(img);
+            }
+            var body = document.createElement('div');
+            body.className = 'event-list-body';
             var h = document.createElement('h3');
             h.style.margin = '0 0 6px';
             var a = document.createElement('a');
@@ -261,8 +293,9 @@
             var meta = document.createElement('p');
             meta.className = 'muted';
             meta.textContent = (ev.event_type_fr ? ev.event_type_fr + ' • ' : '') + (ev.venue || '') + ' • ' + fmtDate(ev.starts_at);
-            card.appendChild(h);
-            card.appendChild(meta);
+            body.appendChild(h);
+            body.appendChild(meta);
+            card.appendChild(body);
             box.appendChild(card);
           });
         }
@@ -317,7 +350,7 @@
             show('state-error');
           });
       } else {
-        fetch(baseUrl + '/rest/v1/v_public_events?select=id,slug,title_fr,title_en,venue,starts_at,phase,event_type_fr&order=starts_at.asc', {
+        fetch(baseUrl + '/rest/v1/v_public_events?select=id,slug,title_fr,title_en,venue,starts_at,phase,event_type_fr,cover_image_url&order=starts_at.asc', {
           headers: headers()
         })
           .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })

@@ -343,3 +343,35 @@ code.mono {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   word-break: break-all;
 }
+
+.event-cover {
+  display: block;
+  width: 100%;
+  max-height: 360px;
+  object-fit: cover;
+  object-position: center 20%;
+  border-radius: 10px;
+  margin-bottom: 16px;
+  background: rgba(0, 0, 0, 0.15);
+}
+
+.event-list-card {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+}
+
+.event-thumb {
+  width: 140px;
+  height: 92px;
+  object-fit: cover;
+  object-position: center 20%;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.event-list-body {
+  flex: 1 1 220px;
+  min-width: 0;
+}

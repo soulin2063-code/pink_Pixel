@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/auth_provider.dart';
 import '../../core/formatters.dart';
@@ -86,6 +87,7 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
   bool _themesLoaded = false;
   String? _dateError;
   String? _submitError;
+  String? _roomStatus;
 
   @override
   void initState() {
@@ -101,8 +103,8 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
     _themesCtrl = TextEditingController();
     _selectedTypeId = ev?.eventTypeId;
     _selectedInstitutionId = ev?.institutionId;
-    _startsAt = ev?.startsAt ?? DateTime.now().add(const Duration(days: 30));
-    _endsAt = ev?.endsAt ?? DateTime.now().add(const Duration(days: 31));
+    _startsAt = ev?.startsAt.toLocal() ?? DateTime.now().add(const Duration(days: 30));
+    _endsAt = ev?.endsAt.toLocal() ?? DateTime.now().add(const Duration(days: 31));
   }
 
   @override
@@ -118,25 +120,73 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
 
   Future<void> _pickDate({required bool isStart}) async {
     final initial = isStart ? _startsAt : _endsAt;
+    final earliest = DateTime.now().subtract(const Duration(days: 1));
+    final latest = DateTime.now().add(const Duration(days: 730));
+    final firstDate = initial.isBefore(earliest) ? initial : earliest;
+    final lastDate = initial.isAfter(latest) ? initial : latest;
     final picked = await showDatePicker(
       context: context,
       initialDate: initial,
-      firstDate: DateTime.now().subtract(const Duration(days: 1)),
-      lastDate: DateTime.now().add(const Duration(days: 730)),
+      firstDate: firstDate,
+      lastDate: lastDate,
     );
     if (picked == null) return;
+    if (!mounted) return;
+    final time = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(initial),
+      helpText: 'Heure Africa/Algiers',
+    );
+    if (time == null) return;
     setState(() {
-      final updated = DateTime(picked.year, picked.month, picked.day, 9, 0);
+      final updated =
+          DateTime(picked.year, picked.month, picked.day, time.hour, time.minute);
       if (isStart) {
         _startsAt = updated;
         if (_endsAt.isBefore(_startsAt)) {
-          _endsAt = _startsAt.add(const Duration(days: 1));
+          _endsAt = DateTime(
+            updated.year,
+            updated.month,
+            updated.day,
+            17,
+            0,
+          );
         }
       } else {
-        _endsAt = DateTime(picked.year, picked.month, picked.day, 17, 0);
+        _endsAt =
+            DateTime(picked.year, picked.month, picked.day, time.hour, time.minute);
       }
       _dateError = EventFormValidator.validateDates(_startsAt, _endsAt);
     });
+  }
+
+  Future<void> _checkRoomAvailability() async {
+    if (_selectedInstitutionId == null) return;
+    setState(() => _roomStatus = 'Vérification des salles disponibles…');
+    try {
+      final rooms = await ref.read(supabaseClientProvider).rpc(
+            'available_rooms',
+            params: {
+              'p_entity': _selectedInstitutionId,
+              'p_starts': _startsAt.toUtc().toIso8601String(),
+              'p_ends': _endsAt.toUtc().toIso8601String(),
+            },
+          );
+      final rows = rooms as List<dynamic>? ?? const <dynamic>[];
+      if (!mounted) return;
+      setState(() {
+        _roomStatus = rows.isEmpty
+            ? 'Aucune salle disponible sur ce créneau.'
+            : '${rows.length} salle(s) disponible(s) sur ce créneau.';
+      });
+    } catch (_) {
+      if (mounted) {
+        setState(
+          () => _roomStatus =
+              'Disponibilité indisponible : SQL 0016 en attente.',
+        );
+      }
+    }
   }
 
   Future<void> _save({required bool submit}) async {
@@ -147,6 +197,9 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
 
     final validForm = _formKey.currentState?.validate() ?? false;
     if (!validForm || _dateError != null || _selectedTypeId == null || _selectedInstitutionId == null) {
+      setState(() {
+        _submitError = _dateError ?? 'Veuillez corriger les champs obligatoires ci-dessus.';
+      });
       return;
     }
 
@@ -201,6 +254,10 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
           context.go('/events');
         }
       }
+    } on PostgrestException catch (e) {
+      if (mounted) {
+        setState(() => _submitError = e.message);
+      }
     } catch (e) {
       if (mounted) {
         setState(() => _submitError = e.toString());
@@ -250,13 +307,20 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
             onRetry: () => ref.invalidate(institutionsProvider),
           ),
           data: (institutions) {
-            _selectedTypeId ??= types.isNotEmpty ? types.first.id : null;
+            if (_selectedTypeId == null ||
+                !types.any((t) => t.id == _selectedTypeId)) {
+              _selectedTypeId = types.isNotEmpty ? types.first.id : null;
+            }
             final roleInst = roles
                 .where((r) => (r.role == 'A2' || r.role == 'N4') && r.institutionId != null)
                 .map((r) => r.institutionId!)
+                .where((id) => institutions.any((i) => i.id == id))
                 .firstOrNull;
-            _selectedInstitutionId ??=
-                roleInst ?? (institutions.isNotEmpty ? institutions.first.id : null);
+            if (_selectedInstitutionId == null ||
+                !institutions.any((i) => i.id == _selectedInstitutionId)) {
+              _selectedInstitutionId =
+                  roleInst ?? (institutions.isNotEmpty ? institutions.first.id : null);
+            }
 
             return SingleChildScrollView(
               padding: const EdgeInsetsDirectional.all(16),
@@ -302,6 +366,30 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
                           onChanged: (v) => setState(() => _selectedTypeId = v),
                           validator: (v) => v == null ? StringsFr.validationTypeRequired : null,
                         ),
+                        Builder(
+                          builder: (context) {
+                            final selected = types
+                                .where((t) => t.id == _selectedTypeId)
+                                .firstOrNull;
+                            if (selected == null) {
+                              return const SizedBox.shrink();
+                            }
+                            final delay = selected.minDelayDays;
+                            return Padding(
+                              padding: const EdgeInsetsDirectional.only(top: 8),
+                              child: Text(
+                                'Portée : ${selected.scopeFr ?? 'À définir'} · '
+                                'Circuit : ${selected.circuitFr ?? 'À définir'}'
+                                '${delay == null ? '' : ' · Délai minimum : $delay jours'}',
+                                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onSurfaceVariant,
+                                    ),
+                              ),
+                            );
+                          },
+                        ),
                         const SizedBox(height: 14),
                         DropdownButtonFormField<String>(
                           isExpanded: true,
@@ -337,6 +425,19 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
                           validator: EventFormValidator.validateVenue,
                         ),
                         const SizedBox(height: 14),
+                        OutlinedButton.icon(
+                          onPressed: _checkRoomAvailability,
+                          icon: const Icon(Icons.meeting_room_outlined),
+                          label: const Text('Vérifier la disponibilité des salles'),
+                        ),
+                        if (_roomStatus != null) ...[
+                          const SizedBox(height: 8),
+                          Text(
+                            _roomStatus!,
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ],
+                        const SizedBox(height: 14),
                         TextFormField(
                           controller: _objectivesCtrl,
                           maxLines: 3,
@@ -352,14 +453,14 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
                               onPressed: () => _pickDate(isStart: true),
                               icon: const Icon(Icons.calendar_today_outlined),
                               label: Text(
-                                '${StringsFr.startsAtLabel}: ${AppFormatters.formatDate(_startsAt)}',
+                                '${StringsFr.startsAtLabel}: ${AppFormatters.formatDateTime(_startsAt)}',
                               ),
                             ),
                             OutlinedButton.icon(
                               onPressed: () => _pickDate(isStart: false),
                               icon: const Icon(Icons.event_outlined),
                               label: Text(
-                                '${StringsFr.endsAtLabel}: ${AppFormatters.formatDate(_endsAt)}',
+                                '${StringsFr.endsAtLabel}: ${AppFormatters.formatDateTime(_endsAt)}',
                               ),
                             ),
                           ],
@@ -371,6 +472,31 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
                             style: TextStyle(color: Theme.of(context).colorScheme.error),
                           ),
                         ],
+                        Builder(
+                          builder: (context) {
+                            final type = types
+                                .where((t) => t.id == _selectedTypeId)
+                                .firstOrNull;
+                            final delay = type?.minDelayDays;
+                            if (delay == null) return const SizedBox.shrink();
+                            final remaining =
+                                _startsAt.difference(DateTime.now()).inDays;
+                            final meetsDelay = remaining >= delay;
+                            return Padding(
+                              padding: const EdgeInsetsDirectional.only(top: 8),
+                              child: Text(
+                                meetsDelay
+                                    ? 'Délai réglementaire respecté ($delay jours).'
+                                    : 'Délai minimum non respecté : $delay jours requis.',
+                                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                      color: meetsDelay
+                                          ? Theme.of(context).colorScheme.primary
+                                          : Theme.of(context).colorScheme.error,
+                                    ),
+                              ),
+                            );
+                          },
+                        ),
                         const SizedBox(height: 14),
                         TextFormField(
                           controller: _budgetCtrl,

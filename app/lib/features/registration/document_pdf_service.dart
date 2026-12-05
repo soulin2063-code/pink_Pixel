@@ -38,7 +38,7 @@ class DocumentPdfService {
                       color: PdfColors.indigo900,
                     ),
                     child: pw.Text(
-                      'R6',
+                      'U.events',
                       style: pw.TextStyle(
                         color: PdfColors.white,
                         fontSize: 16,
@@ -50,7 +50,7 @@ class DocumentPdfService {
                     crossAxisAlignment: pw.CrossAxisAlignment.end,
                     children: [
                       pw.Text(
-                        'R6 — Manifestations scientifiques',
+                        'U.events — Manifestations scientifiques',
                         style: pw.TextStyle(
                           fontSize: 12,
                           fontWeight: pw.FontWeight.bold,
@@ -231,7 +231,7 @@ class DocumentPdfService {
                     alignment: pw.Alignment.center,
                     color: PdfColors.indigo900,
                     child: pw.Text(
-                      'R6',
+                      'U.events',
                       style: pw.TextStyle(
                         color: PdfColors.white,
                         fontSize: 18,

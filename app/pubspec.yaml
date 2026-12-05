@@ -1,5 +1,5 @@
 name: r6_events
-description: "Plateforme R6 de gestion des manifestations scientifiques"
+description: "U.events - plateforme universitaire de gestion des manifestations scientifiques"
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -33,3 +33,8 @@ flutter:
   uses-material-design: true
   assets:
     - assets/brand/logo.svg
+    - assets/brand/logo-full-color.png
+    - assets/brand/logo-full-on-dark.png
+    - assets/brand/ubma-logo.jpg
+    - assets/brand/ubma-campus.jpg
+    - assets/events/

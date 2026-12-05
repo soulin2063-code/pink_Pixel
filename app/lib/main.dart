@@ -8,6 +8,7 @@ import 'core/env.dart';
 import 'core/router.dart';
 import 'core/strings_fr.dart';
 import 'core/theme.dart';
+import 'core/theme_controller.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -18,19 +19,22 @@ Future<void> main() async {
     publishableKey: Env.supabaseAnonKey,
   );
 
-  runApp(const ProviderScope(child: R6App()));
+  runApp(const ProviderScope(child: UEventsApp()));
 }
 
-class R6App extends ConsumerWidget {
-  const R6App({super.key});
+class UEventsApp extends ConsumerWidget {
+  const UEventsApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(routerProvider);
+    final themeMode = ref.watch(themeModeProvider);
     return MaterialApp.router(
       title: StringsFr.appTitle,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
+      darkTheme: AppTheme.dark(),
+      themeMode: themeMode,
       locale: const Locale('fr'),
       supportedLocales: const [Locale('fr'), Locale('en')],
       localizationsDelegates: const [

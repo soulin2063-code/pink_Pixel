@@ -25,6 +25,10 @@ class AuthRepository {
     await _client.auth.signOut();
   }
 
+  Future<void> resetPasswordForEmail(String email) async {
+    await _client.auth.resetPasswordForEmail(email.trim());
+  }
+
   Future<List<RoleAssignment>> fetchMyRoles() async {
     final data = await _client.rpc('rpc_my_roles');
     final list = (data as List<dynamic>? ?? const <dynamic>[]);

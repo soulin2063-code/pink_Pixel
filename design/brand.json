@@ -1,6 +1,6 @@
 {
-  "name": "Manifestations scientifiques",
-  "monogram": "R6",
+  "name": "U.events",
+  "monogram": "U",
   "tagline": "Plateforme universitaire de gestion des manifestations",
   "logo": {
     "flutter": "app/assets/brand/logo.svg",

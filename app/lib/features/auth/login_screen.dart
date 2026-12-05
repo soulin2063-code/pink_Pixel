@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../../core/auth_provider.dart';
 import '../../core/env.dart';
 import '../../core/strings_fr.dart';
+import '../../core/brand_logo.dart';
+import '../../core/theme_controller.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -18,6 +20,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _submitting = false;
+  bool _obscurePassword = true;
   String? _errorMessage;
 
   @override
@@ -63,6 +66,22 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        actions: [
+          IconButton(
+            tooltip: 'Changer le thème',
+            onPressed: () => ref.read(themeModeProvider.notifier).toggle(
+                  Theme.of(context).brightness,
+                ),
+            icon: Icon(
+              Theme.of(context).brightness == Brightness.dark
+                  ? Icons.light_mode_outlined
+                  : Icons.dark_mode_outlined,
+            ),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
@@ -114,32 +133,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             children: [
               Row(
                 children: [
-                  Container(
-                    width: 48,
-                    height: 48,
-                    alignment: AlignmentDirectional.center,
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.primary,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      'R6',
-                      style: theme.textTheme.titleLarge?.copyWith(
-                        color: theme.colorScheme.onPrimary,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      StringsFr.appTitle,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        color: theme.colorScheme.primary,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
+                  const BrandLogo(height: 44),
                 ],
               ),
               const SizedBox(height: 24),
@@ -177,12 +171,25 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               const SizedBox(height: 14),
               TextFormField(
                 controller: _passwordController,
-                obscureText: true,
+                obscureText: _obscurePassword,
                 textInputAction: TextInputAction.done,
                 onFieldSubmitted: (_) => _signIn(),
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: StringsFr.passwordLabel,
-                  prefixIcon: Icon(Icons.lock_outline),
+                  prefixIcon: const Icon(Icons.lock_outline),
+                  suffixIcon: IconButton(
+                    tooltip: _obscurePassword
+                        ? 'Afficher le mot de passe'
+                        : 'Masquer le mot de passe',
+                    onPressed: () => setState(
+                      () => _obscurePassword = !_obscurePassword,
+                    ),
+                    icon: Icon(
+                      _obscurePassword
+                          ? Icons.visibility_outlined
+                          : Icons.visibility_off_outlined,
+                    ),
+                  ),
                 ),
                 validator: (val) =>
                     (val ?? '').isEmpty ? StringsFr.passwordRequired : null,
@@ -210,6 +217,41 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ),
                       )
                     : const Text(StringsFr.signInButton),
+              ),
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: TextButton(
+                  onPressed: () async {
+                    final email = _emailController.text.trim();
+                    if (email.isEmpty || !email.contains('@')) {
+                      setState(() => _errorMessage = StringsFr.emailInvalid);
+                      return;
+                    }
+                    final messenger = ScaffoldMessenger.of(context);
+                    try {
+                      await ref
+                          .read(authRepositoryProvider)
+                          .resetPasswordForEmail(email);
+                      if (mounted) {
+                        messenger.showSnackBar(
+                          const SnackBar(
+                            content: Text(
+                              'Si le compte existe, un e-mail de réinitialisation a été envoyé.',
+                            ),
+                          ),
+                        );
+                      }
+                    } catch (_) {
+                      if (mounted) {
+                        setState(
+                          () => _errorMessage =
+                              'Réinitialisation momentanément indisponible.',
+                        );
+                      }
+                    }
+                  },
+                  child: const Text('Mot de passe oublié'),
+                ),
               ),
               const SizedBox(height: 10),
               OutlinedButton.icon(
@@ -246,66 +288,93 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               ),
             ),
             const SizedBox(height: 12),
-            ...kDemoAccounts.map(
-              (account) => Padding(
-                padding: const EdgeInsetsDirectional.only(bottom: 8),
-                child: Container(
-                  padding: const EdgeInsetsDirectional.all(8),
-                  decoration: BoxDecoration(
-                    border: Border.all(color: theme.colorScheme.outline),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Row(
-                    children: [
-                      CircleAvatar(
-                        backgroundColor: theme.colorScheme.primaryContainer,
-                        foregroundColor: theme.colorScheme.onPrimaryContainer,
-                        child: Text(account.label.trimLeft()[0].toUpperCase()),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+            FutureBuilder(
+              future: ref.read(supabaseClientProvider).rpc('rpc_demo_accounts'),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Padding(
+                    padding: EdgeInsetsDirectional.all(12),
+                    child: LinearProgressIndicator(),
+                  );
+                }
+                if (snapshot.hasError) {
+                  return const Text(
+                    'Comptes de démonstration indisponibles : SQL 0016 en attente.',
+                  );
+                }
+                final rows = snapshot.data as List<dynamic>? ?? const <dynamic>[];
+                if (rows.isEmpty) {
+                  return const Text('Aucun compte de démonstration disponible.');
+                }
+                return Column(
+                  children: rows.map<Widget>((row) {
+                    final account = Map<String, dynamic>.from(row as Map);
+                    final label = account['label'] as String? ?? 'Compte démo';
+                    final roleSummary =
+                        account['role_summary'] as String? ?? 'Rôle non renseigné';
+                    final email = account['email'] as String? ?? '';
+                    final initial = label.trim().isEmpty
+                        ? '?'
+                        : label.trimLeft()[0].toUpperCase();
+                    return Padding(
+                      padding: const EdgeInsetsDirectional.only(bottom: 8),
+                      child: Container(
+                        padding: const EdgeInsetsDirectional.all(10),
+                        decoration: BoxDecoration(
+                          border: Border.all(color: theme.colorScheme.outline),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Row(
                           children: [
-                            Text(
-                              account.label,
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                fontWeight: FontWeight.w600,
+                            CircleAvatar(
+                              backgroundColor:
+                                  theme.colorScheme.primaryContainer,
+                              foregroundColor:
+                                  theme.colorScheme.onPrimaryContainer,
+                              child: Text(initial),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    '$label ($roleSummary)',
+                                    style: theme.textTheme.bodyMedium?.copyWith(
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  Text(
+                                    email,
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      color: theme.colorScheme.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                            Text(
-                              account.roleSummary,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant,
-                              ),
-                            ),
-                            Text(
-                              account.email,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant,
-                              ),
+                            const SizedBox(width: 8),
+                            OutlinedButton(
+                              onPressed: _submitting
+                                  ? null
+                                  : () {
+                                      _emailController.text = email;
+                                      _passwordController.text =
+                                          kDemoSharedPassword;
+                                      _signIn(
+                                        email: email,
+                                        password: kDemoSharedPassword,
+                                      );
+                                    },
+                              child: const Text(StringsFr.demoUseAccount),
                             ),
                           ],
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      OutlinedButton(
-                        onPressed: _submitting
-                            ? null
-                            : () {
-                                _emailController.text = account.email;
-                                _passwordController.text = kDemoSharedPassword;
-                                _signIn(
-                                  email: account.email,
-                                  password: kDemoSharedPassword,
-                                );
-                              },
-                        child: const Text(StringsFr.demoUseAccount),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+                    );
+                  }).toList(growable: false),
+                );
+              },
             ),
           ],
         ),

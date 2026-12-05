@@ -2,7 +2,7 @@ class StringsFr {
   const StringsFr._();
 
   // Application
-  static const String appTitle = 'R6 Manifestations Scientifiques';
+  static const String appTitle = 'U.events';
   static const String appSubtitle = 'Plateforme universitaire de gestion des manifestations';
   static const String demoBadge = 'MODE DÉMO';
 
@@ -27,7 +27,7 @@ class StringsFr {
   static const String actions = 'Actions';
 
   // Auth & Login
-  static const String loginTitle = 'Connexion à la plateforme R6';
+  static const String loginTitle = 'Connexion à U.events';
   static const String loginSubtitle = 'Accédez à votre espace organisateur, validateur, comité, auteur ou ATS.';
   static const String emailLabel = 'Adresse e-mail';
   static const String emailHint = 'exemple@demo.r6.test';
@@ -38,7 +38,7 @@ class StringsFr {
   static const String passwordRequired = 'Veuillez saisir votre mot de passe.';
   static const String loginFailed = 'Échec de connexion. Vérifiez vos identifiants.';
   static const String demoPickerTitle = 'Comptes de démonstration';
-  static const String demoPickerSubtitle = 'Connexion rapide (mot de passe partagé DemoR6!2026)';
+  static const String demoPickerSubtitle = 'Connexion rapide (mot de passe partagé affiché dans le kit)';
   static const String demoUseAccount = 'Utiliser';
   static const String publicPortalTitle = 'Portail des manifestations scientifiques';
   static const String publicUpcomingHeading = 'Manifestations à venir / en cours';

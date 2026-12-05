@@ -8,77 +8,7 @@ import '../shared/app_scaffold.dart';
 import 'env.dart';
 import 'strings_fr.dart';
 
-class DemoAccount {
-  const DemoAccount({
-    required this.label,
-    required this.roleSummary,
-    required this.email,
-  });
-
-  final String label;
-  final String roleSummary;
-  final String email;
-}
-
 const String kDemoSharedPassword = 'DemoR6!2026';
-
-const List<DemoAccount> kDemoAccounts = [
-  DemoAccount(
-    label: 'Directeur de labo (Organisateur)',
-    roleSummary: 'A2 / N4 - Lab A1',
-    email: 'directeur@demo.r6.test',
-  ),
-  DemoAccount(
-    label: 'Doyen (Validateur N2)',
-    roleSummary: 'N2 - Faculté A1',
-    email: 'doyen@demo.r6.test',
-  ),
-  DemoAccount(
-    label: 'Rectorat (Validateur N3)',
-    roleSummary: 'N3 - Global',
-    email: 'rectorat@demo.r6.test',
-  ),
-  DemoAccount(
-    label: 'Président comité (Chair M1)',
-    roleSummary: 'Chair - Univ A',
-    email: 'chair@demo.r6.test',
-  ),
-  DemoAccount(
-    label: 'Évaluateur 2 (M2)',
-    roleSummary: 'Reviewer - Inst B',
-    email: 'reviewer2@demo.r6.test',
-  ),
-  DemoAccount(
-    label: 'Évaluateur 3 (M3)',
-    roleSummary: 'Reviewer - Inst C',
-    email: 'reviewer3@demo.r6.test',
-  ),
-  DemoAccount(
-    label: 'Évaluateur 5 (M5 externe)',
-    roleSummary: 'Reviewer - Inst D',
-    email: 'reviewer5@demo.r6.test',
-  ),
-  DemoAccount(
-    label: 'Auteur externe (Inst D)',
-    roleSummary: 'Auteur externe',
-    email: 'auteur.ext@demo.r6.test',
-  ),
-  DemoAccount(
-    label: 'Auteur interne 1',
-    roleSummary: 'Auteur - Lab A1',
-    email: 'auteur1@demo.r6.test',
-  ),
-  DemoAccount(
-    label: 'Personnel ATS (Accueil)',
-    roleSummary: 'ATS / A3',
-    email: 'ats@demo.r6.test',
-  ),
-  DemoAccount(
-    label: 'Chef département (N1)',
-    roleSummary: 'N1 - Dept A1',
-    email: 'n1@demo.r6.test',
-  ),
-];
 
 final supabaseClientProvider = Provider<SupabaseClient>((ref) {
   return Supabase.instance.client;

@@ -1,6 +1,6 @@
 # pink_Pixel
 
-Manifestations scientifiques — **Plateforme R6 de gestion des manifestations scientifiques** (prototype hackathon, interface en français).
+U.events — plateforme universitaire de gestion des manifestations scientifiques (prototype hackathon, interface en français).
 
 ## Architecture rapide
 

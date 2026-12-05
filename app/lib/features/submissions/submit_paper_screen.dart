@@ -79,7 +79,7 @@ class _SubmitPaperScreenState extends ConsumerState<SubmitPaperScreen> {
 
   Future<Uint8List> _buildPdfBytes({required bool anonymized}) async {
     final doc = pw.Document();
-    final title = _titleCtrl.text.trim().isEmpty ? 'Article R6' : _titleCtrl.text.trim();
+    final title = _titleCtrl.text.trim().isEmpty ? 'Article U.events' : _titleCtrl.text.trim();
     final abs = _abstractCtrl.text.trim().isEmpty ? 'Résumé scientifique' : _abstractCtrl.text.trim();
     doc.addPage(
       pw.Page(

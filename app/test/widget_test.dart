@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:r6_events/core/theme.dart';
+import 'package:r6_events/features/public_portal/public_portal_screen.dart';
 import 'package:r6_events/shared/app_scaffold.dart';
 import 'package:r6_events/shared/empty_view.dart';
 import 'package:r6_events/shared/error_view.dart';
@@ -53,7 +55,7 @@ void main() {
         _wrapAtSize(
           size,
           AppScaffold(
-            title: 'Test R6',
+            title: 'Test U.events',
             currentRoute: '/',
             navItems: navItems,
             onNavigate: (_) {},
@@ -162,5 +164,132 @@ void main() {
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     expect(find.text('Réessayer'), findsOneWidget);
     expect(find.text('Soumission créée'), findsOneWidget);
+  });
+
+  testWidgets('Seeded event covers resolve to loadable bundled assets',
+      (WidgetTester tester) async {
+    const cases = <(String?, String, String)>[
+      ('/media/icnas-2021.jpg', 'icnas-2021', 'assets/events/icnas-2021.jpg'),
+      ('/media/acm-skyway-2023.jpg', 'acm-skyway-2023', 'assets/events/acm-skyway-2023.jpg'),
+      ('/media/cyber-2025.jpg', 'cybersecurite-2025', 'assets/events/cyber-2025.jpg'),
+      ('/media/icfmd-2025.jpg', 'icfmd-2025', 'assets/events/icfmd-2025.jpg'),
+      ('/media/innovation-2026.jpg', 'innovation-annaba-2026', 'assets/events/innovation-2026.jpg'),
+      ('/media/microbio-2026.jpg', 'microbiologie-innovations-2026', 'assets/events/microbio-2026.jpg'),
+      (null, 'icnas-2027-proposition', 'assets/events/icnas-2021.jpg'),
+      (null, 'icfmd-2027-proposition', 'assets/events/icfmd-2025.jpg'),
+      (null, 'microbiologie-2027-proposition', 'assets/events/microbio-2026.jpg'),
+      (null, 'cybersecurite-2027-proposition', 'assets/events/cyber-2025.jpg'),
+      (null, 'cca-2027-proposition', 'assets/events/cyber-2025.jpg'),
+      (null, 'innovation-annaba-2027-proposition', 'assets/events/innovation-2026.jpg'),
+      (null, 'ecole-reseaux-securite-2027', 'assets/events/icnas-2021.jpg'),
+      ('/media/ubma-campus.jpg', 'journee-doctorale-ubma-2027', 'assets/brand/ubma-campus.jpg'),
+      (null, 'workshop-iot-2027', 'assets/events/innovation-2026.jpg'),
+      (null, 'table-ronde-ethique-ia-2027', 'assets/brand/ubma-campus.jpg'),
+      (null, 'colloque-port-annaba-2027', 'assets/brand/ubma-campus.jpg'),
+      (null, 'journee-droit-numerique-2027', 'assets/brand/ubma-campus.jpg'),
+    ];
+
+    for (final (coverUrl, slug, expectedAsset) in cases) {
+      final resolved = resolveEventCoverAsset(
+        coverImageUrl: coverUrl,
+        slug: slug,
+      );
+      expect(resolved, expectedAsset, reason: 'slug=$slug cover=$coverUrl');
+      final data = await rootBundle.load(resolved!);
+      expect(data.lengthInBytes, greaterThan(0), reason: resolved);
+    }
+
+    expect(
+      resolveEventCoverAsset(
+        coverImageUrl: 'https://example.com/poster.jpg',
+        slug: 'custom-event',
+      ),
+      isNull,
+    );
+  });
+
+  test('matchesPublicEventFilter handles accents, multi-word search, English titles, and periods', () {
+    final now = DateTime.utc(2026, 12, 5, 12);
+    final upcoming = PublicEventSummary(
+      id: '1',
+      slug: 'cybersecurite-2027-proposition',
+      titleFr: 'Proposition — séminaire cybersécurité 2027',
+      titleEn: 'Proposed Cybersecurity Seminar 2027',
+      eventTypeFr: 'Séminaire',
+      disciplineFr: 'Informatique et IA',
+      institutionName: 'Université Badji Mokhtar – Annaba',
+      venue: 'Auditorium Guellalti, Sidi Amar',
+      startsAt: DateTime.utc(2027, 5, 27, 8, 30),
+      endsAt: DateTime.utc(2027, 5, 27, 15, 30),
+      callStatus: 'closed',
+      registrationStatus: 'open',
+      phase: 'upcoming',
+      hasCallForPapers: true,
+    );
+    final pastByDate = PublicEventSummary(
+      id: '2',
+      slug: 'icnas-2021',
+      titleFr: '5e conférence internationale ICNAS 2021',
+      titleEn: '5th International Conference on Networking',
+      eventTypeFr: 'Conférence internationale',
+      disciplineFr: 'Informatique et IA',
+      institutionName: 'Laboratoire Réseaux et Systèmes (LRS)',
+      venue: 'En ligne — Annaba',
+      startsAt: DateTime.utc(2021, 10, 27, 8),
+      endsAt: DateTime.utc(2021, 10, 28, 16),
+      callStatus: 'closed',
+      registrationStatus: 'closed',
+      phase: 'upcoming',
+      hasCallForPapers: true,
+    );
+
+    expect(
+      matchesPublicEventFilter(
+        upcoming,
+        query: 'seminaire cybersecurite',
+        typeFilter: '',
+        disciplineFilter: '',
+        periodFilter: 'a_venir',
+        yearFilter: 2027,
+        now: now,
+      ),
+      isTrue,
+    );
+    expect(
+      matchesPublicEventFilter(
+        upcoming,
+        query: 'Proposed Cybersecurity',
+        typeFilter: 'Séminaire',
+        disciplineFilter: 'Informatique et IA',
+        periodFilter: 'toutes',
+        yearFilter: null,
+        now: now,
+      ),
+      isTrue,
+    );
+    expect(
+      matchesPublicEventFilter(
+        pastByDate,
+        query: 'networking lrs',
+        typeFilter: '',
+        disciplineFilter: '',
+        periodFilter: 'passees',
+        yearFilter: 2021,
+        now: now,
+      ),
+      isTrue,
+    );
+    expect(
+      matchesPublicEventFilter(
+        pastByDate,
+        query: '',
+        typeFilter: '',
+        disciplineFilter: '',
+        periodFilter: 'a_venir',
+        yearFilter: null,
+        now: now,
+      ),
+      isFalse,
+    );
   });
 }

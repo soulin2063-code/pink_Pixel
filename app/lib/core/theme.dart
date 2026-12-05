@@ -128,4 +128,57 @@ class AppTheme {
       ),
     );
   }
+
+  static ThemeData dark() {
+    const background = DesignTokens.darkBackground;
+    const surface = DesignTokens.darkSurface;
+    const surfaceVariant = DesignTokens.darkSurface;
+    const primary = DesignTokens.darkPrimary;
+    const primaryContainer = DesignTokens.darkPrimarySoft;
+    const outline = DesignTokens.darkBorder;
+    const onSurface = DesignTokens.darkText;
+    const muted = DesignTokens.darkTextMuted;
+    final colorScheme = ColorScheme(
+      brightness: Brightness.dark,
+      primary: primary,
+      onPrimary: onPrimary,
+      primaryContainer: primaryContainer,
+      onPrimaryContainer: const Color(0xFFE6F4EF),
+      secondary: const Color(0xFF2F8F72),
+      onSecondary: onPrimary,
+      secondaryContainer: primaryContainer,
+      onSecondaryContainer: const Color(0xFFE6F4EF),
+      surface: surface,
+      onSurface: onSurface,
+      surfaceContainerHighest: surfaceVariant,
+      onSurfaceVariant: muted,
+      error: const Color(0xFFF87171),
+      onError: const Color(0xFF450A0A),
+      errorContainer: const Color(0xFF7F1D1D),
+      onErrorContainer: const Color(0xFFFEE2E2),
+      outline: outline,
+    );
+    final light = AppTheme.light();
+    return light.copyWith(
+      brightness: Brightness.dark,
+      colorScheme: colorScheme,
+      scaffoldBackgroundColor: background,
+      appBarTheme: AppBarTheme(
+        backgroundColor: surface,
+        foregroundColor: onSurface,
+        elevation: 0,
+        scrolledUnderElevation: 1,
+        centerTitle: false,
+      ),
+      cardTheme: CardThemeData(
+        color: surfaceVariant,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(DesignTokens.radiusCard),
+          side: const BorderSide(color: outline),
+        ),
+        margin: EdgeInsets.zero,
+      ),
+    );
+  }
 }

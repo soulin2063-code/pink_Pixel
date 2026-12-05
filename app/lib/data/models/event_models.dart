@@ -8,6 +8,9 @@ class EventTypeItem {
     required this.requiresPeerReview,
     required this.defaultReviewersCount,
     required this.hasPaidRegistration,
+    this.scopeFr,
+    this.circuitFr,
+    this.minDelayDays,
   });
 
   final String id;
@@ -18,6 +21,9 @@ class EventTypeItem {
   final bool requiresPeerReview;
   final int defaultReviewersCount;
   final bool hasPaidRegistration;
+  final String? scopeFr;
+  final String? circuitFr;
+  final int? minDelayDays;
 
   factory EventTypeItem.fromMap(Map<String, dynamic> map) {
     return EventTypeItem(
@@ -29,6 +35,9 @@ class EventTypeItem {
       requiresPeerReview: map['requires_peer_review'] as bool? ?? true,
       defaultReviewersCount: (map['default_reviewers_count'] as num?)?.toInt() ?? 2,
       hasPaidRegistration: map['has_paid_registration'] as bool? ?? true,
+      scopeFr: map['scope_fr'] as String?,
+      circuitFr: map['circuit_fr'] as String?,
+      minDelayDays: (map['min_delay_days'] as num?)?.toInt(),
     );
   }
 }

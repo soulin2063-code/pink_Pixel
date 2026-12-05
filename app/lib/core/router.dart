@@ -19,6 +19,7 @@ import '../features/notifications/notifications_screen.dart';
 import '../features/public_portal/public_portal_screen.dart';
 import '../features/registration/event_control_screen.dart';
 import '../features/registration/my_registration_screen.dart';
+import '../features/verification/verification_screen.dart';
 import '../features/review/reviewer_submissions_screen.dart';
 import '../features/submissions/my_submissions_screen.dart';
 import '../features/submissions/submit_paper_screen.dart';
@@ -35,7 +36,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       final session = authState.valueOrNull;
       final loc = state.matchedLocation;
       final isLoggingIn = loc == '/login';
-      final isPublic = loc == '/public' || loc == '/registration';
+      final isPublic =
+          loc == '/public' || loc == '/verify' || loc == '/registration';
       if (isPublic) return null;
       if (session == null && !isLoggingIn) {
         if (loc == '/') return '/public';
@@ -55,6 +57,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/public',
         builder: (context, state) => const PublicPortalScreen(),
+      ),
+      GoRoute(
+        path: '/verify',
+        builder: (context, state) => const VerificationScreen(),
       ),
       GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
       GoRoute(path: '/', builder: (context, state) => const HomeScreen()),

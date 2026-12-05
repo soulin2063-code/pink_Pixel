@@ -14,10 +14,27 @@ class EventsRepository {
   final SupabaseClient _client;
 
   Future<List<EventTypeItem>> fetchEventTypes() async {
-    final rows = await _client
-        .from('event_types')
-        .select('id, code, name_fr, name_en, has_call_for_papers, requires_peer_review, default_reviewers_count, has_paid_registration')
-        .order('name_fr');
+    dynamic rows;
+    try {
+      rows = await _client
+          .from('event_types')
+          .select(
+            'id, code, name_fr, name_en, has_call_for_papers, '
+            'requires_peer_review, default_reviewers_count, '
+            'has_paid_registration, scope_fr, circuit_fr, min_delay_days',
+          )
+          .order('name_fr');
+    } on PostgrestException {
+      // Fallback when column-level SELECT on 0016 columns hasn't been granted yet.
+      rows = await _client
+          .from('event_types')
+          .select(
+            'id, code, name_fr, name_en, has_call_for_papers, '
+            'requires_peer_review, default_reviewers_count, '
+            'has_paid_registration',
+          )
+          .order('name_fr');
+    }
     return (rows as List<dynamic>)
         .map((r) => EventTypeItem.fromMap(Map<String, dynamic>.from(r as Map)))
         .toList(growable: false);
