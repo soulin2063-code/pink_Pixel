@@ -76,7 +76,7 @@ Tous les comptes démo partagent le mot de passe unique **`DemoR6!2026`** :
    ```bash
    bash scripts/build-web.sh .env.production
    ```
-4. Déployer avec `vercel --prod` (`vercel.json` inclut les en-têtes `Cache-Control`).
+4. Téléverser le bundle déjà construit avec `vercel deploy dist --prod` (`vercel.json` inclut les en-têtes `Cache-Control`). Cette commande évite de relancer Flutter sur le builder distant Vercel.
 5. Construire l'APK Android :
    ```bash
    bash scripts/build-apk.sh .env.production
