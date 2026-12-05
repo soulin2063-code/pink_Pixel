@@ -217,7 +217,8 @@ String _hm(DateTime d) => '${_two(d.hour)}:${_two(d.minute)}';
 String _dateRange(PublicEventSummary e) {
   final s = e.startsAt.toLocal();
   final en = e.endsAt.toLocal();
-  final hasTime = !(s.hour == 0 && s.minute == 0 && en.hour == 0 && en.minute == 0);
+  final hasTime =
+      !(s.hour == 0 && s.minute == 0 && en.hour == 0 && en.minute == 0);
   final sameDay = s.year == en.year && s.month == en.month && s.day == en.day;
   final sd = AppFormatters.formatDate(s);
   final ed = AppFormatters.formatDate(en);
@@ -231,9 +232,11 @@ String _countdown(PublicEventSummary e, DateTime now) {
   if (e.phase == 'ended' || e.endsAt.isBefore(now)) return 'Terminée';
   if (!e.startsAt.isAfter(now)) return 'En cours';
   final s = e.startsAt.toLocal();
-  final days = DateTime(s.year, s.month, s.day)
-      .difference(DateTime(now.year, now.month, now.day))
-      .inDays;
+  final days = DateTime(
+    s.year,
+    s.month,
+    s.day,
+  ).difference(DateTime(now.year, now.month, now.day)).inDays;
   if (days <= 0) return 'Aujourd’hui';
   if (days == 1) return 'Demain';
   return 'Dans $days jours';
@@ -412,10 +415,8 @@ class PublicPortalScreen extends ConsumerWidget {
                       onRetry: () => ref.invalidate(publicEventsFeedProvider),
                     ),
                   ),
-                  data: (events) => _PortalBody(
-                    events: events,
-                    signedIn: session != null,
-                  ),
+                  data: (events) =>
+                      _PortalBody(events: events, signedIn: session != null),
                 ),
               ),
             ],
@@ -494,7 +495,10 @@ class _AuroraBackgroundState extends State<_AuroraBackground>
             children: [
               ColoredBox(color: base, child: const SizedBox.expand()),
               _blob(
-                Alignment(-0.85 + 0.12 * math.sin(t), -0.95 + 0.08 * math.cos(t)),
+                Alignment(
+                  -0.85 + 0.12 * math.sin(t),
+                  -0.95 + 0.08 * math.cos(t),
+                ),
                 760,
                 cs.primary.withValues(alpha: dark ? 0.34 : 0.16),
               ),
@@ -546,9 +550,9 @@ class _PortalHeader extends ConsumerWidget {
           filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: Theme.of(context)
-                  .scaffoldBackgroundColor
-                  .withValues(alpha: dark ? 0.82 : 0.85),
+              color: Theme.of(
+                context,
+              ).scaffoldBackgroundColor.withValues(alpha: dark ? 0.82 : 0.85),
               border: Border(
                 bottom: BorderSide(
                   color: cs.outlineVariant.withValues(alpha: 0.85),
@@ -735,22 +739,25 @@ class _PortalBody extends ConsumerWidget {
     final popularTop = popular.take(5).toList(growable: false);
     final popularIds = popularTop.take(3).map((e) => e.id).toSet();
 
-    final types = events
-        .map((e) => e.eventTypeFr)
-        .where((e) => e.isNotEmpty)
-        .toSet()
-        .toList()
-      ..sort();
-    final disciplines = events
-        .map((e) => e.disciplineFr)
-        .where((e) => e.isNotEmpty)
-        .toSet()
-        .toList()
-      ..sort();
+    final types =
+        events
+            .map((e) => e.eventTypeFr)
+            .where((e) => e.isNotEmpty)
+            .toSet()
+            .toList()
+          ..sort();
+    final disciplines =
+        events
+            .map((e) => e.disciplineFr)
+            .where((e) => e.isNotEmpty)
+            .toSet()
+            .toList()
+          ..sort();
     final years = events.map((e) => e.startsAt.toLocal().year).toSet().toList()
       ..sort();
 
-    final hasFilters = query.isNotEmpty ||
+    final hasFilters =
+        query.isNotEmpty ||
         typeFilter.isNotEmpty ||
         disciplineFilter.isNotEmpty ||
         periodFilter != 'toutes' ||
@@ -781,7 +788,9 @@ class _PortalBody extends ConsumerWidget {
       padding: const EdgeInsetsDirectional.fromSTEB(16, 28, 16, 0),
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: DesignTokens.contentPublic),
+          constraints: const BoxConstraints(
+            maxWidth: DesignTokens.contentPublic,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -805,16 +814,16 @@ class _PortalBody extends ConsumerWidget {
                 child: KeyedSubtree(
                   key: _eventsAnchor,
                   child: _SearchAndFilters(
-                  types: types,
-                  disciplines: disciplines,
-                  years: years,
-                  typeFilter: typeFilter,
-                  disciplineFilter: disciplineFilter,
-                  periodFilter: periodFilter,
-                  yearFilter: yearFilter,
-                  hasFilters: hasFilters,
-                  resultCount: searchable.length,
-                  onReset: resetFilters,
+                    types: types,
+                    disciplines: disciplines,
+                    years: years,
+                    typeFilter: typeFilter,
+                    disciplineFilter: disciplineFilter,
+                    periodFilter: periodFilter,
+                    yearFilter: yearFilter,
+                    hasFilters: hasFilters,
+                    resultCount: searchable.length,
+                    onReset: resetFilters,
                   ),
                 ),
               ),
@@ -963,7 +972,10 @@ class _HeroText extends StatelessWidget {
     final gradient = LinearGradient(
       colors: [cs.primary, dark ? _accent : cs.tertiary],
     );
-    final buttonPadding = const EdgeInsets.symmetric(horizontal: 26, vertical: 18);
+    final buttonPadding = const EdgeInsets.symmetric(
+      horizontal: 26,
+      vertical: 18,
+    );
 
     return Column(
       crossAxisAlignment: align,
@@ -1057,7 +1069,9 @@ class _HeroText extends StatelessWidget {
             _StatPill(
               icon: Icons.event_available_outlined,
               value: upcoming,
-              label: upcoming > 1 ? 'manifestations à venir' : 'manifestation à venir',
+              label: upcoming > 1
+                  ? 'manifestations à venir'
+                  : 'manifestation à venir',
             ),
             _StatPill(
               icon: Icons.category_outlined,
@@ -1067,7 +1081,9 @@ class _HeroText extends StatelessWidget {
             _StatPill(
               icon: Icons.account_balance_outlined,
               value: institutions,
-              label: institutions > 1 ? 'entités organisatrices' : 'entité organisatrice',
+              label: institutions > 1
+                  ? 'entités organisatrices'
+                  : 'entité organisatrice',
             ),
           ],
         ),
@@ -1164,7 +1180,11 @@ class _HeroVisualState extends State<_HeroVisual>
                         ),
                       ],
                     ),
-                    child: Icon(Icons.school_outlined, size: 72, color: cs.primary),
+                    child: Icon(
+                      Icons.school_outlined,
+                      size: 72,
+                      color: cs.primary,
+                    ),
                   ),
                 )
               else
@@ -1175,7 +1195,8 @@ class _HeroVisualState extends State<_HeroVisual>
                       _poses[i].dy + 8 * math.sin(t + _poses[i].phase),
                     ),
                     child: Transform.rotate(
-                      angle: _poses[i].rot + 0.012 * math.sin(t + _poses[i].phase),
+                      angle:
+                          _poses[i].rot + 0.012 * math.sin(t + _poses[i].phase),
                       child: Transform.scale(
                         scale: _poses[i].scale,
                         child: SizedBox(
@@ -1260,7 +1281,7 @@ class _MiniEventCard extends StatelessWidget {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    _Cover(url: ev.coverImageUrl, slug: ev.slug),
+                    _Cover(url: ev.coverImageUrl, seed: ev.slug),
                     const Positioned.fill(
                       child: DecoratedBox(
                         decoration: BoxDecoration(
@@ -1387,7 +1408,9 @@ class _StatPill extends StatelessWidget {
             child: Text(
               label,
               overflow: TextOverflow.ellipsis,
-              style: context.tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+              style: context.tt.bodyMedium?.copyWith(
+                color: cs.onSurfaceVariant,
+              ),
             ),
           ),
         ],
@@ -1462,9 +1485,9 @@ class _SearchAndFilters extends ConsumerWidget {
                   label: 'Année',
                   value: yearFilter?.toString() ?? '',
                   options: years.map((y) => '$y').toList(growable: false),
-                  onChanged: (v) => ref
-                      .read(publicYearFilterProvider.notifier)
-                      .state = v.isEmpty ? null : int.tryParse(v),
+                  onChanged: (v) =>
+                      ref.read(publicYearFilterProvider.notifier).state =
+                          v.isEmpty ? null : int.tryParse(v),
                 ),
               ],
             ),
@@ -1483,9 +1506,9 @@ class _SearchAndFilters extends ConsumerWidget {
                   _PeriodChip(
                     label: item.$2,
                     selected: periodFilter == item.$1,
-                    onTap: () => ref
-                        .read(publicPeriodFilterProvider.notifier)
-                        .state = item.$1,
+                    onTap: () =>
+                        ref.read(publicPeriodFilterProvider.notifier).state =
+                            item.$1,
                   ),
               ],
             ),
@@ -1504,8 +1527,8 @@ class _SearchAndFilters extends ConsumerWidget {
                             resultCount == 0
                                 ? 'Aucun résultat'
                                 : resultCount == 1
-                                    ? '1 manifestation trouvée'
-                                    : '$resultCount manifestations trouvées',
+                                ? '1 manifestation trouvée'
+                                : '$resultCount manifestations trouvées',
                             style: context.tt.bodyMedium?.copyWith(
                               color: cs.onSurfaceVariant,
                             ),
@@ -1573,15 +1596,14 @@ class _SearchFieldState extends ConsumerState<_SearchField> {
     });
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
-      decoration: _glass(context, radius: 999, glow: _focus.hasFocus)
-          .copyWith(
-            border: Border.all(
-              color: _focus.hasFocus
-                  ? cs.primary
-                  : cs.outlineVariant.withValues(alpha: context.isDark ? 0.75 : 1),
-              width: _focus.hasFocus ? 1.6 : 1,
-            ),
-          ),
+      decoration: _glass(context, radius: 999, glow: _focus.hasFocus).copyWith(
+        border: Border.all(
+          color: _focus.hasFocus
+              ? cs.primary
+              : cs.outlineVariant.withValues(alpha: context.isDark ? 0.75 : 1),
+          width: _focus.hasFocus ? 1.6 : 1,
+        ),
+      ),
       child: TextField(
         key: const Key('portal_search'),
         controller: _controller,
@@ -1667,18 +1689,18 @@ class _AiSearchComingSoonChip extends StatelessWidget {
               child: Text(
                 'Bientôt disponible',
                 style: Theme.of(ctx).textTheme.labelMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      color: context.isDark ? _accent : cs.primary,
-                    ),
+                  fontWeight: FontWeight.w800,
+                  color: context.isDark ? _accent : cs.primary,
+                ),
               ),
             ),
             const SizedBox(height: 12),
             Text(
               'Posez une question en langage naturel (ex. « conférence IA ouverte en 2027 ») pour trouver instantanément les manifestations et appels à communications adaptés.',
               style: Theme.of(ctx).textTheme.bodyMedium?.copyWith(
-                    color: cs.onSurfaceVariant,
-                    height: 1.45,
-                  ),
+                color: cs.onSurfaceVariant,
+                height: 1.45,
+              ),
             ),
           ],
         ),
@@ -1712,9 +1734,7 @@ class _AiSearchComingSoonChip extends StatelessWidget {
                 _accent.withValues(alpha: dark ? 0.16 : 0.24),
               ],
             ),
-            border: Border.all(
-              color: cs.primary.withValues(alpha: 0.45),
-            ),
+            border: Border.all(color: cs.primary.withValues(alpha: 0.45)),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -2113,7 +2133,10 @@ class _EventCarouselState extends State<_EventCarousel> {
               transitionBuilder: (child, animation) {
                 final incoming = child.key == ValueKey<String>(ev.id);
                 final offset = Tween<Offset>(
-                  begin: Offset(incoming ? 0.06 * _direction : -0.06 * _direction, 0),
+                  begin: Offset(
+                    incoming ? 0.06 * _direction : -0.06 * _direction,
+                    0,
+                  ),
                   end: Offset.zero,
                 ).animate(animation);
                 return FadeTransition(
@@ -2203,7 +2226,7 @@ class _EventCardState extends State<_EventCard> {
     final cover = Stack(
       fit: StackFit.expand,
       children: [
-        _Cover(url: ev.coverImageUrl, slug: ev.slug),
+        _Cover(url: ev.coverImageUrl, seed: ev.slug),
         const Positioned.fill(
           child: DecoratedBox(
             decoration: BoxDecoration(
@@ -2273,13 +2296,9 @@ class _EventCardState extends State<_EventCard> {
             runSpacing: 8,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              if (ev.disciplineFr.isNotEmpty)
-                _TagPill(text: ev.disciplineFr),
+              if (ev.disciplineFr.isNotEmpty) _TagPill(text: ev.disciplineFr),
               if (!open)
-                StatusChip(
-                  status: 'ended',
-                  customLabel: StringsFr.statusEnded,
-                ),
+                StatusChip(status: 'ended', customLabel: StringsFr.statusEnded),
               if (registrations > 0)
                 Row(
                   mainAxisSize: MainAxisSize.min,
@@ -2315,7 +2334,10 @@ class _EventCardState extends State<_EventCard> {
           ),
           const SizedBox(height: 16),
           if (ev.institutionName.isNotEmpty)
-            _InfoRow(icon: Icons.account_balance_outlined, text: ev.institutionName),
+            _InfoRow(
+              icon: Icons.account_balance_outlined,
+              text: ev.institutionName,
+            ),
           if (ev.venue.isNotEmpty)
             _InfoRow(icon: Icons.place_outlined, text: ev.venue),
           _InfoRow(
@@ -2366,58 +2388,62 @@ class _EventCardState extends State<_EventCard> {
     return _TiltSpotlight(
       radius: 28,
       child: MouseRegion(
-      onEnter: (_) => setState(() => _hover = true),
-      onExit: (_) => setState(() => _hover = false),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 220),
-        curve: Curves.easeOut,
-        transform: Matrix4.translationValues(0, _hover ? -4 : 0, 0),
-        decoration: _glass(context, radius: 28, glow: true, active: _hover),
-        clipBehavior: Clip.antiAlias,
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final horizontal = constraints.maxWidth >= 760;
-            if (!horizontal) {
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+        onEnter: (_) => setState(() => _hover = true),
+        onExit: (_) => setState(() => _hover = false),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOut,
+          transform: Matrix4.translationValues(0, _hover ? -4 : 0, 0),
+          decoration: _glass(context, radius: 28, glow: true, active: _hover),
+          clipBehavior: Clip.antiAlias,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final horizontal = constraints.maxWidth >= 760;
+              if (!horizontal) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    AspectRatio(aspectRatio: 16 / 9, child: cover),
+                    details,
+                  ],
+                );
+              }
+              final coverWidth = constraints.maxWidth * 0.43;
+              return Stack(
                 children: [
-                  AspectRatio(aspectRatio: 16 / 9, child: cover),
-                  details,
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 340),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        SizedBox(width: coverWidth),
+                        Expanded(child: details),
+                      ],
+                    ),
+                  ),
+                  PositionedDirectional(
+                    start: 0,
+                    top: 0,
+                    bottom: 0,
+                    width: coverWidth,
+                    child: cover,
+                  ),
                 ],
               );
-            }
-            final coverWidth = constraints.maxWidth * 0.43;
-            return Stack(
-              children: [
-                ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 340),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      SizedBox(width: coverWidth),
-                      Expanded(child: details),
-                    ],
-                  ),
-                ),
-                PositionedDirectional(
-                  start: 0,
-                  top: 0,
-                  bottom: 0,
-                  width: coverWidth,
-                  child: cover,
-                ),
-              ],
-            );
-          },
+            },
+          ),
         ),
       ),
-    ),
     );
   }
 }
 
 class _InfoRow extends StatelessWidget {
-  const _InfoRow({required this.icon, required this.text, this.highlight = false});
+  const _InfoRow({
+    required this.icon,
+    required this.text,
+    this.highlight = false,
+  });
 
   final IconData icon;
   final String text;
@@ -2515,9 +2541,7 @@ class _CoverPill extends StatelessWidget {
       decoration: BoxDecoration(
         color: accent ? _accent : const Color(0x99000000),
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(
-          color: accent ? _accent : const Color(0x33FFFFFF),
-        ),
+        border: Border.all(color: accent ? _accent : const Color(0x33FFFFFF)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -2608,85 +2632,61 @@ class _PulseDotState extends State<_PulseDot>
   }
 }
 
-const Map<String, String> _mediaToAsset = {
-  '/media/icnas-2021.jpg': 'assets/events/icnas-2021.jpg',
-  '/media/acm-skyway-2023.jpg': 'assets/events/acm-skyway-2023.jpg',
-  '/media/cyber-2025.jpg': 'assets/events/cyber-2025.jpg',
-  '/media/icfmd-2025.jpg': 'assets/events/icfmd-2025.jpg',
-  '/media/innovation-2026.jpg': 'assets/events/innovation-2026.jpg',
-  '/media/microbio-2026.jpg': 'assets/events/microbio-2026.jpg',
-  '/media/ubma-campus.jpg': 'assets/brand/ubma-campus.jpg',
-  '/media/ubma-logo.jpg': 'assets/brand/ubma-logo.jpg',
-};
+@Deprecated(
+  'Les images ne sont plus embarquées : utilisez le menu ⋯ de la carte.',
+)
+String? resolveEventCoverAsset({String? coverImageUrl, String? slug}) => null;
 
-const Map<String, String> _slugToAsset = {
-  'icnas-2021': 'assets/events/icnas-2021.jpg',
-  'acm-skyway-2023': 'assets/events/acm-skyway-2023.jpg',
-  'cybersecurite-2025': 'assets/events/cyber-2025.jpg',
-  'icfmd-2025': 'assets/events/icfmd-2025.jpg',
-  'innovation-annaba-2026': 'assets/events/innovation-2026.jpg',
-  'microbiologie-innovations-2026': 'assets/events/microbio-2026.jpg',
-  'icnas-2027-proposition': 'assets/events/icnas-2021.jpg',
-  'icfmd-2027-proposition': 'assets/events/icfmd-2025.jpg',
-  'microbiologie-2027-proposition': 'assets/events/microbio-2026.jpg',
-  'cybersecurite-2027-proposition': 'assets/events/cyber-2025.jpg',
-  'cca-2027-proposition': 'assets/events/cyber-2025.jpg',
-  'innovation-annaba-2027-proposition': 'assets/events/innovation-2026.jpg',
-  'ecole-reseaux-securite-2027': 'assets/events/icnas-2021.jpg',
-  'journee-doctorale-ubma-2027': 'assets/brand/ubma-campus.jpg',
-  'workshop-iot-2027': 'assets/events/innovation-2026.jpg',
-  'table-ronde-ethique-ia-2027': 'assets/brand/ubma-campus.jpg',
-  'colloque-port-annaba-2027': 'assets/brand/ubma-campus.jpg',
-  'journee-droit-numerique-2027': 'assets/brand/ubma-campus.jpg',
-};
+Widget _softCircle(double size, Color c) => Container(
+  width: size,
+  height: size,
+  decoration: BoxDecoration(
+    shape: BoxShape.circle,
+    gradient: RadialGradient(colors: [c, c.withValues(alpha: 0)]),
+  ),
+);
 
-/// Maps a database `cover_image_url` (or fallback `slug`) to a bundled asset path
-/// when available, or returns `null` if a remote network URL should be used.
-String? resolveEventCoverAsset({String? coverImageUrl, String? slug}) {
-  final raw = coverImageUrl?.trim() ?? '';
-  if (raw.isNotEmpty) {
-    if (raw.startsWith('assets/')) return raw;
-    final mapped = _mediaToAsset[raw];
-    if (mapped != null) return mapped;
-    if (raw.startsWith('/media/')) {
-      final fileName = raw.substring('/media/'.length);
-      if (fileName.isNotEmpty) return 'assets/events/$fileName';
-    }
-    if (raw.startsWith('http://') || raw.startsWith('https://')) {
-      return null;
-    }
-  }
-  if (slug != null && slug.isNotEmpty) {
-    return _slugToAsset[slug];
-  }
-  return null;
-}
-
-/// Cover image with a designed placeholder (never a broken or grey box).
+/// Cover: always a designed placeholder (a different gradient per event).
+/// No remote image is ever requested.
 class _Cover extends StatelessWidget {
-  const _Cover({required this.url, this.slug, this.grayscale = false});
+  const _Cover({this.url, this.seed = '', this.grayscale = false});
 
+  /// Kept only so existing call sites keep compiling. It is ignored.
   final String? url;
-  final String? slug;
+  final String seed;
   final bool grayscale;
 
   @override
   Widget build(BuildContext context) {
     final cs = context.cs;
-    final placeholder = Stack(
+    final h = seed.codeUnits.fold<int>(7, (a, c) => (a * 31 + c) & 0x7fffffff);
+    final base = Color.lerp(cs.primary, cs.tertiary, (h % 100) / 100 * 0.6)!;
+    final flip = h.isEven;
+
+    Widget image = Stack(
       fit: StackFit.expand,
       children: [
         DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
+              begin: flip ? Alignment.topLeft : Alignment.topRight,
+              end: flip ? Alignment.bottomRight : Alignment.bottomLeft,
               colors: [
-                Color.lerp(cs.primary, Colors.black, 0.35)!,
-                Color.lerp(cs.primary, cs.surface, 0.75)!,
+                Color.lerp(base, Colors.black, 0.45)!,
+                Color.lerp(base, cs.surface, 0.7)!,
               ],
             ),
           ),
+        ),
+        PositionedDirectional(
+          end: -40,
+          top: -40,
+          child: _softCircle(180, Colors.white.withValues(alpha: 0.10)),
+        ),
+        PositionedDirectional(
+          start: -30,
+          bottom: -50,
+          child: _softCircle(160, _accent.withValues(alpha: 0.12)),
         ),
         CustomPaint(
           painter: _DotGridPainter(Colors.white.withValues(alpha: 0.12)),
@@ -2701,60 +2701,6 @@ class _Cover extends StatelessWidget {
       ],
     );
 
-    final assetPath = resolveEventCoverAsset(coverImageUrl: url, slug: slug);
-    final slugFallbackAsset =
-        (slug != null && slug!.isNotEmpty) ? _slugToAsset[slug] : null;
-
-    Widget buildFallback() {
-      if (slugFallbackAsset != null && slugFallbackAsset != assetPath) {
-        return Image.asset(
-          slugFallbackAsset,
-          fit: BoxFit.cover,
-          alignment: const Alignment(0, -0.15),
-          filterQuality: FilterQuality.medium,
-          errorBuilder: (context, error, stack) => placeholder,
-        );
-      }
-      return placeholder;
-    }
-
-    Widget image = placeholder;
-    if (assetPath != null) {
-      image = Stack(
-        fit: StackFit.expand,
-        children: [
-          placeholder,
-          Image.asset(
-            assetPath,
-            fit: BoxFit.cover,
-            alignment: const Alignment(0, -0.15),
-            filterQuality: FilterQuality.medium,
-            errorBuilder: (context, error, stack) => buildFallback(),
-          ),
-        ],
-      );
-    } else if (url != null && url!.isNotEmpty) {
-      image = Stack(
-        fit: StackFit.expand,
-        children: [
-          placeholder,
-          Image.network(
-            url!,
-            fit: BoxFit.cover,
-            alignment: const Alignment(0, -0.15),
-            frameBuilder: (context, child, frame, sync) {
-              if (sync) return child;
-              return AnimatedOpacity(
-                opacity: frame == null ? 0 : 1,
-                duration: const Duration(milliseconds: 450),
-                child: child,
-              );
-            },
-            errorBuilder: (context, error, stack) => buildFallback(),
-          ),
-        ],
-      );
-    }
     if (grayscale) {
       image = ColorFiltered(
         colorFilter: const ColorFilter.matrix(<double>[
@@ -2878,7 +2824,7 @@ class _PastCardState extends State<_PastCard> {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  _Cover(url: ev.coverImageUrl, slug: ev.slug, grayscale: true),
+                  _Cover(url: ev.coverImageUrl, seed: ev.slug, grayscale: true),
                   const Positioned.fill(
                     child: DecoratedBox(
                       decoration: BoxDecoration(
@@ -2920,10 +2866,7 @@ class _PastCardState extends State<_PastCard> {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  _InfoRow(
-                    icon: Icons.event_outlined,
-                    text: _dateRange(ev),
-                  ),
+                  _InfoRow(icon: Icons.event_outlined, text: _dateRange(ev)),
                   if (ev.institutionName.isNotEmpty)
                     _InfoRow(
                       icon: Icons.account_balance_outlined,
@@ -2931,11 +2874,8 @@ class _PastCardState extends State<_PastCard> {
                     ),
                   const SizedBox(height: 6),
                   OutlinedButton.icon(
-                    onPressed: () => _PortalNav.details(
-                      context,
-                      widget.publicBase,
-                      ev,
-                    ),
+                    onPressed: () =>
+                        _PortalNav.details(context, widget.publicBase, ev),
                     icon: const Icon(Icons.folder_open_outlined, size: 18),
                     label: const Text('Consulter les archives'),
                   ),
@@ -3157,7 +3097,6 @@ class _Footer extends StatelessWidget {
   }
 }
 
-
 // ---------------------------------------------------------------------------
 // Ticker of real types and specialties (tap = filter)
 // ---------------------------------------------------------------------------
@@ -3290,12 +3229,16 @@ class _MarqueeChip extends StatelessWidget {
               Icon(
                 isType ? Icons.layers_outlined : Icons.category_outlined,
                 size: 16,
-                color: isType ? cs.primary : (context.isDark ? _accent : cs.tertiary),
+                color: isType
+                    ? cs.primary
+                    : (context.isDark ? _accent : cs.tertiary),
               ),
               const SizedBox(width: 8),
               Text(
                 label,
-                style: context.tt.labelLarge?.copyWith(fontWeight: FontWeight.w600),
+                style: context.tt.labelLarge?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ],
           ),
@@ -3393,8 +3336,18 @@ class _DateBadge extends StatelessWidget {
   final DateTime date;
 
   static const _months = [
-    'JAN', 'FÉV', 'MARS', 'AVR', 'MAI', 'JUIN',
-    'JUIL', 'AOÛT', 'SEPT', 'OCT', 'NOV', 'DÉC',
+    'JAN',
+    'FÉV',
+    'MARS',
+    'AVR',
+    'MAI',
+    'JUIN',
+    'JUIL',
+    'AOÛT',
+    'SEPT',
+    'OCT',
+    'NOV',
+    'DÉC',
   ];
 
   @override
@@ -3552,7 +3505,8 @@ class _FeaturesSection extends StatelessWidget {
               children: [
                 for (final f in _features)
                   SizedBox(
-                    width: math.min(f.span, cols) * unit +
+                    width:
+                        math.min(f.span, cols) * unit +
                         (math.min(f.span, cols) - 1) * gap,
                     child: _FeatureTile(feature: f),
                   ),
@@ -3645,36 +3599,36 @@ class _MiniStepper extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = context.cs;
     Widget node(String label, {bool done = false}) => Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          decoration: BoxDecoration(
-            color: done
-                ? cs.primary
-                : cs.primary.withValues(alpha: context.isDark ? 0.2 : 0.12),
-            borderRadius: BorderRadius.circular(999),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: done
+            ? cs.primary
+            : cs.primary.withValues(alpha: context.isDark ? 0.2 : 0.12),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (done) ...[
+            Icon(Icons.check, size: 14, color: cs.onPrimary),
+            const SizedBox(width: 4),
+          ],
+          Text(
+            label,
+            style: context.tt.labelMedium?.copyWith(
+              fontWeight: FontWeight.w800,
+              color: done ? cs.onPrimary : cs.onSurface,
+            ),
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (done) ...[
-                Icon(Icons.check, size: 14, color: cs.onPrimary),
-                const SizedBox(width: 4),
-              ],
-              Text(
-                label,
-                style: context.tt.labelMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                  color: done ? cs.onPrimary : cs.onSurface,
-                ),
-              ),
-            ],
-          ),
-        );
+        ],
+      ),
+    );
     Widget line() => Container(
-          width: 28,
-          height: 2,
-          margin: const EdgeInsets.symmetric(horizontal: 6),
-          color: cs.outlineVariant,
-        );
+      width: 28,
+      height: 2,
+      margin: const EdgeInsets.symmetric(horizontal: 6),
+      color: cs.outlineVariant,
+    );
     return Wrap(
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
@@ -3785,7 +3739,9 @@ class _PortalSkeleton extends StatelessWidget {
       padding: const EdgeInsetsDirectional.fromSTEB(16, 40, 16, 0),
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: DesignTokens.contentPublic),
+          constraints: const BoxConstraints(
+            maxWidth: DesignTokens.contentPublic,
+          ),
           child: _Shimmer(
             child: const Column(
               crossAxisAlignment: CrossAxisAlignment.center,

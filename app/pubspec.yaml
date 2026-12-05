@@ -32,9 +32,7 @@ dependency_overrides:
 flutter:
   uses-material-design: true
   assets:
-    - assets/brand/logo.svg
-    - assets/brand/logo-full-color.png
-    - assets/brand/logo-full-on-dark.png
+    - assets/brand/colored-logo.svg
+    - assets/brand/colored-logo.png
     - assets/brand/ubma-logo.jpg
-    - assets/brand/ubma-campus.jpg
     - assets/events/
